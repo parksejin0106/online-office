@@ -99,6 +99,15 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 .bub button{font:inherit;font-size:13px;font-weight:700;margin-top:6px;min-height:34px;padding:0 10px;border-radius:9px;border:0;background:var(--g);color:#fff;cursor:pointer}
 .typing{align-self:flex-start;color:var(--mute);font-size:14px}
 .cin{display:flex;gap:8px}.cin .btn{white-space:nowrap;flex:none}.cin textarea{min-height:48px;height:48px}
+.att{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.att span{display:inline-flex;align-items:center;gap:4px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;max-width:100%}
+.att span em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.att button{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;font-weight:900;color:var(--mute)}
+.att button:focus-visible{outline:2px solid var(--coral)}
+.fbtn{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px dashed var(--line);font-size:15px;font-weight:700;cursor:pointer;margin:10px 0 0}
+.fbtn input{position:absolute;width:1px;height:1px;opacity:0}
+.fbtn:focus-within{outline:3px solid var(--coral)}
+.fs{font-size:13px;color:var(--mute)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:20}
 .modal.on{display:grid}.modal .box{width:min(560px,100%);background:var(--bg);max-height:90vh;overflow:auto}
 </style>
@@ -194,7 +203,7 @@ function repItem(r){const u=unit(r.unit);
   return '<button class="rep'+(r.status==='new'?' new':'')+'" data-open="'+esc(r.id)+'">'+av(u?u.animal:'bear','sm')+'<span><span class="m"><span>'+esc(u?full(u)+' · '+u.lead:'(없어진 팀)')+'</span><span>'+fmt(r.time)+'</span>'+tag+'</span><b>'+esc(r.title)+'</b></span></button>'}
 
 function targetOptions(ids,cur){return ids.map(id=>{const u=unit(id);return '<option value="'+esc(id)+'"'+(id===cur?' selected':'')+'>'+esc(full(u)+' — '+u.lead)+'</option>'}).join('')}
-function orderForm(ids,cur){return '<div class="box" id="orderBox"><h3>업무 지시</h3><label for="tUnit">받는 사람</label><select id="tUnit">'+targetOptions(ids,cur)+'</select><label for="tTask">지시 내용</label><textarea id="tTask" placeholder="예: 이번 주 운동 계획 짜서 보고해"></textarea><div class="row"><button class="btn c" id="send">지시 보내기</button></div>'+aiNote()+'</div>'}
+function orderForm(ids,cur){return '<div class="box" id="orderBox"><h3>업무 지시</h3><label for="tUnit">받는 사람</label><select id="tUnit">'+targetOptions(ids,cur)+'</select><label for="tTask">지시 내용</label><textarea id="tTask" placeholder="예: 이번 주 운동 계획 짜서 보고해"></textarea><label class="fbtn">+ 파일 첨부<input type="file" id="tFiles" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json,.html,.docx,.xlsx,.xls"></label> <span class="fs">사진, 영상, 음성, PDF, 워드, 엑셀, 텍스트</span><div class="att" id="att-order">'+attChips('order')+'</div><div class="row"><button class="btn c" id="send">지시 보내기</button></div>'+aiNote()+'</div>'}
 
 function renderPanel(){
   const p=$('panel');
@@ -221,21 +230,83 @@ function talkOverview(){
 function showChat(uid){
   const u=unit(uid);if(!u)return;chatU=uid;
   const L=S.log.filter(x=>x.unit===uid);
-  $('mbox').innerHTML='<div class="ph" style="margin-bottom:0">'+av(u.animal,'md')+'<div style="flex:1"><h2 style="font-size:22px">'+esc(u.lead)+'</h2><p class="lead" style="margin:0;font-size:14px">'+esc(full(u))+'</p></div><button class="btn o s" id="close">닫기</button></div><div class="chat" id="chatList">'+(L.length?L.map(x=>{const k=KIND[x.kind];return '<div class="bub '+(x.from==='ceo'?'ceo':'lead')+'">'+(k?'<span class="k">'+k+'</span>':'')+esc(x.text||(x.kind==='ok'?'승인합니다.':''))+(x.kind==='report'&&x.rep?'<br><button data-open="'+esc(x.rep)+'">보고서 보기</button>':'')+'<span class="tt">'+fmt(x.time)+'</span></div>'}).join(''):'<p class="empty">아직 나눈 이야기가 없어요. 아래에 말을 걸어 보세요.</p>')+(typing[uid]?'<div class="typing">'+esc(u.lead)+'이(가) 답장을 쓰는 중…</div>':'')+'</div><div class="cin"><textarea id="cMsg" placeholder="'+esc(u.lead)+'에게 말하기"></textarea><span style="display:grid;gap:6px;flex:none"><button class="btn c" id="cSend"'+(typing[uid]?' disabled':'')+'>보내기</button><button class="btn o s" id="cMemo">자료로 기억</button></span></div><p class="note" style="margin-top:6px"><b>보내기</b>는 대화만 해요. 다른 대화방 내용이나 꼭 알아야 할 정보는 붙여넣고 <b>자료로 기억</b>을 누르면, 이 직원이 앞으로 계속 기억해요.</p>';
+  $('mbox').innerHTML='<div class="ph" style="margin-bottom:0">'+av(u.animal,'md')+'<div style="flex:1"><h2 style="font-size:22px">'+esc(u.lead)+'</h2><p class="lead" style="margin:0;font-size:14px">'+esc(full(u))+'</p></div><button class="btn o s" id="close">닫기</button></div><div class="chat" id="chatList">'+(L.length?L.map(x=>{const k=KIND[x.kind];return '<div class="bub '+(x.from==='ceo'?'ceo':'lead')+'">'+(k?'<span class="k">'+k+'</span>':'')+esc(x.text||(x.kind==='ok'?'승인합니다.':''))+(x.kind==='report'&&x.rep?'<br><button data-open="'+esc(x.rep)+'">보고서 보기</button>':'')+'<span class="tt">'+fmt(x.time)+'</span></div>'}).join(''):'<p class="empty">아직 나눈 이야기가 없어요. 아래에 말을 걸어 보세요.</p>')+(typing[uid]?'<div class="typing">'+esc(u.lead)+'이(가) 답장을 쓰는 중…</div>':'')+'</div><div class="cin"><textarea id="cMsg" placeholder="'+esc(u.lead)+'에게 말하기"></textarea><span style="display:grid;gap:6px;flex:none"><button class="btn c" id="cSend"'+(typing[uid]?' disabled':'')+'>보내기</button><button class="btn o s" id="cMemo">자료로 기억</button></span></div><label class="fbtn" style="margin-top:8px">+ 파일 첨부<input type="file" id="cFiles" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json,.html,.docx,.xlsx,.xls"></label><div class="att" id="att-chat">'+attChips('chat')+'</div><p class="note" style="margin-top:6px"><b>보내기</b>는 대화만 해요. 다른 대화방 내용이나 꼭 알아야 할 정보는 붙여넣고 <b>자료로 기억</b>을 누르면, 이 직원이 앞으로 계속 기억해요.</p>';
   $('modal').classList.add('on');
   const c=$('chatList');c.scrollTop=c.scrollHeight;
 }
 const refreshChat=()=>{if(chatU&&$('modal').classList.contains('on')&&$('chatList')){const d=$('cMsg')?$('cMsg').value:'';showChat(chatU);if(d)$('cMsg').value=d}};
 
-async function chat(uid,text){
+/* ---- 첨부 파일 ---- */
+const ATT={order:[],chat:[]};
+function attChips(k){return ATT[k].map((f,i)=>'<span><em>'+esc(f.name)+'</em>'+(f.loading?' 읽는 중…':f.err?' ('+esc(f.err)+')':f.note?' ('+esc(f.note)+')':'')+'<button type="button" data-rmatt="'+k+':'+i+'" aria-label="빼기">×</button></span>').join('')}
+const refreshAtt=k=>{const el=$('att-'+k);if(el)el.innerHTML=attChips(k)};
+const libs={};
+function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete libs[src];no(new Error('load'))};document.head.appendChild(sc)}))}
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+async function pdfText(buf){
+  await loadScript(CDN+'pdf.js/3.11.174/pdf.worker.min.js');await loadScript(CDN+'pdf.js/3.11.174/pdf.min.js');
+  const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await lib.getDocument({data:buf}).promise;let t='';
+  for(let i=1;i<=Math.min(doc.numPages,40);i++){const p=await doc.getPage(i);const c=await p.getTextContent();t+='\n[p.'+i+'] '+c.items.map(x=>x.str).join(' ')}
+  return t.trim()||'(글자를 읽을 수 없는 PDF예요. 스캔본일 수 있어요)';
+}
+async function docxText(buf){await loadScript(CDN+'mammoth/1.6.0/mammoth.browser.min.js');const r=await window.mammoth.extractRawText({arrayBuffer:buf});return r.value}
+async function xlsxText(buf){await loadScript(CDN+'xlsx/0.18.5/xlsx.full.min.js');const wb=window.XLSX.read(buf,{type:'array'});return wb.SheetNames.slice(0,8).map(n=>'[시트: '+n+']\n'+window.XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n\n')}
+async function shrinkImg(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
+  finally{URL.revokeObjectURL(url)}
+}
+function mediaEl(file,tag){return new Promise((ok,no)=>{const el=document.createElement(tag);el.preload='auto';el.muted=true;el.playsInline=true;const url=URL.createObjectURL(file);el.onloadedmetadata=()=>ok({el,url});el.onerror=()=>{URL.revokeObjectURL(url);no(new Error('media'))};el.src=url})}
+const secs=d=>isFinite(d)?(d>=60?Math.floor(d/60)+'분 '+Math.round(d%60)+'초':Math.round(d)+'초'):'길이 모름';
+async function videoFrames(file){
+  const {el,url}=await mediaEl(file,'video');
+  try{const d=el.duration;const n=isFinite(d)&&d>2?Math.min(6,Math.max(2,Math.ceil(d/10))):1;const out=[];
+    const k=Math.min(1,960/Math.max(el.videoWidth||960,el.videoHeight||540));const c=document.createElement('canvas');c.width=Math.round((el.videoWidth||960)*k);c.height=Math.round((el.videoHeight||540)*k);const g=c.getContext('2d');
+    for(let i=0;i<n;i++){const t=isFinite(d)?d*(i+.5)/n:0;await new Promise(ok=>{const h=()=>{el.removeEventListener('seeked',h);ok()};el.addEventListener('seeked',h);el.currentTime=t;setTimeout(h,4000)});g.drawImage(el,0,0,c.width,c.height);const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));if(b)out.push({b,t})}
+    return {d,frames:out}}
+  finally{URL.revokeObjectURL(url)}
+}
+async function audioLen(file){const {el,url}=await mediaEl(file,'audio');const d=el.duration;URL.revokeObjectURL(url);return d}
+async function addFiles(k,list){
+  for(const file of list){
+    if(ATT[k].length>=6)break;
+    const f={name:file.name,loading:true};ATT[k].push(f);refreshAtt(k);
+    try{
+      const n=file.name.toLowerCase();
+      if(file.type.startsWith('image/')){f.kind='image';f.blob=await shrinkImg(file)}
+      else if(file.type.startsWith('video/')){f.kind='video';const v=await videoFrames(file);f.dur=v.d;f.blobs=v.frames.map(x=>x.b);f.times=v.frames.map(x=>Math.round(x.t));f.note='장면 '+f.blobs.length+'장, 소리 없음'}
+      else if(file.type.startsWith('audio/')){f.kind='audio';f.dur=await audioLen(file).catch(()=>NaN);f.note='소리는 못 들어요'}
+      else{f.kind='text';const buf=await file.arrayBuffer();
+        if(n.endsWith('.pdf'))f.text=await pdfText(buf);
+        else if(n.endsWith('.docx'))f.text=await docxText(buf);
+        else if(n.endsWith('.xlsx')||n.endsWith('.xls'))f.text=await xlsxText(buf);
+        else if(/\.(txt|md|csv|json|html?)$/.test(n))f.text=new TextDecoder().decode(buf);
+        else throw new Error('지원하지 않는 형식');
+        if(f.text.length>20000)f.text=f.text.slice(0,20000)+'\n…(이하 생략)'}
+    }catch(e){f.err=e&&e.message==='지원하지 않는 형식'?'지원하지 않는 형식':'읽지 못함'}
+    f.loading=false;refreshAtt(k);
+  }
+}
+function takeFiles(k){const ok=ATT[k].filter(f=>!f.loading&&!f.err);ATT[k]=[];refreshAtt(k);return ok}
+function filePrompt(files){const t=files.filter(f=>f.kind==='text');const im=files.filter(f=>f.kind==='image');const vs=files.filter(f=>f.kind==='video');const au=files.filter(f=>f.kind==='audio');
+  return (vs.length?'\n\n[대표가 첨부한 영상]\n'+vs.map(f=>'- '+f.name+' (길이 '+secs(f.dur)+'): 영상에서 '+f.blobs.length+'개 장면을 사진으로 뽑아 순서대로 보냄 ('+f.times.map(x=>x+'초').join(', ')+' 지점). 소리·대사는 들을 수 없으니, 장면만 보고 판단하고 대사가 필요하면 대표에게 물어볼 것').join('\n'):'')+(au.length?'\n\n[대표가 첨부한 음성 파일]\n'+au.map(f=>'- '+f.name+' (길이 '+secs(f.dur)+')').join('\n')+'\n당신은 소리를 들을 수 없습니다. 내용을 아는 척하지 말고, 필요하면 대표에게 내용을 글로 알려 달라고 하세요.':'')+(t.length?'\n\n[대표가 첨부한 파일]\n'+t.map(f=>'--- '+f.name+' ---\n'+f.text).join('\n\n'):'')+(im.length?'\n\n[대표가 첨부한 사진: '+im.map(f=>f.name).join(', ')+' — 함께 보내진 이미지를 보고 판단하세요]':'')}
+async function sampleOpts(files,base){const o=Object.assign({},base||{});const im=files.flatMap(f=>f.kind==='image'?[f.blob]:f.kind==='video'?f.blobs:[]).slice(0,12);
+  if(im.length){let can=false;try{can=!!(await sample.limits()).images}catch(e){}if(can)o.images=im}return o}
+const fileNames=files=>files.length?'\n(첨부: '+files.map(f=>f.name).join(', ')+')':'';
+
+async function chat(uid,text,files){
+  files=files||[];
   const u=unit(uid);if(!u||typing[uid])return;
-  addLog(uid,'ceo','chat',text);save();
+  addLog(uid,'ceo','chat',text+fileNames(files));save();
   if(!sample){addLog(uid,'lead','chat','(Claude 앱에서 열면 제가 답할 수 있어요.)');save();refreshChat();return}
   typing[uid]=true;refreshChat();
   const d=deptOf(u);
   const hist=S.log.filter(x=>x.unit===uid).slice(-14).map(x=>(x.from==='ceo'?'대표':u.lead)+(KIND[x.kind]?' ['+KIND[x.kind]+']':'')+': '+x.text).join('\n');
-  const prompt='당신은 가상 회사 "'+S.company+'"의 '+(u.parent?d.name+' '+u.name+' 팀장':u.name+' 부장')+' '+u.lead+'('+ANIMALS[u.animal].ko+')입니다. 하는 일: '+u.role+know(u)+'\n오늘은 '+new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+'입니다.\n대표 박세진과 메신저로 대화 중입니다. 지금까지의 대화와 보고:\n'+hist+'\n\n대표의 마지막 말에 답하세요. 존댓말, 2~5문장, 친근하지만 일 잘하는 동물 직원 말투. 확인할 수 없는 사실은 지어내지 말고 "확인 필요"라고 하세요. 답장 본문만 쓰세요.';
-  try{const r=await sample(prompt,{cache:false});addLog(uid,'lead','chat',String(r.text||'').trim())}
+  const prompt='당신은 가상 회사 "'+S.company+'"의 '+(u.parent?d.name+' '+u.name+' 팀장':u.name+' 부장')+' '+u.lead+'('+ANIMALS[u.animal].ko+')입니다. 하는 일: '+u.role+know(u)+'\n오늘은 '+new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+'입니다.\n대표 박세진과 메신저로 대화 중입니다. 지금까지의 대화와 보고:\n'+hist+'\n\n'+filePrompt(files)+'\n\n대표의 마지막 말에 답하세요. 첨부 파일이 있으면 그 내용을 바탕으로 답하세요. 존댓말, 2~5문장(파일 내용 정리가 필요하면 더 길어도 됨), 친근하지만 일 잘하는 동물 직원 말투. 확인할 수 없는 사실은 지어내지 말고 "확인 필요"라고 하세요. 답장 본문만 쓰세요.';
+  try{const r=await sample(prompt,await sampleOpts(files,{cache:false}));addLog(uid,'lead','chat',String(r.text||'').trim())}
   catch(e){addLog(uid,'lead','chat',e&&e.code==='rate_limited'?'(잠시 후 다시 말씀해 주세요.)':'(답장을 보내지 못했어요. 다시 시도해 주세요.)')}
   typing[uid]=false;save();refreshChat();if(tab==='talk')renderPanel();
 }
@@ -247,7 +318,7 @@ function showReport(id){
   const r=S.reports.find(x=>x.id===id);if(!r)return;
   if(r.status==='new'){r.status='read';save()}
   const u=unit(r.unit);
-  $('mbox').innerHTML='<div class="detail"><div class="ph" style="margin-bottom:8px">'+av(u?u.animal:'bear','md')+'<div><p style="margin:0;font-size:13px;color:var(--mute)">'+esc(u?full(u)+' · '+u.lead:'')+' · '+fmt(r.time)+'</p><h2 style="font-size:22px;margin-top:2px">'+esc(r.title)+'</h2></div></div><p style="color:var(--mute);font-size:14px;margin:4px 0 10px">지시: '+esc(r.task)+'</p><p>'+esc(r.summary)+'</p><ul>'+(r.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(r.decision?'<div class="dec"><b>결정 필요:</b> '+esc(r.decision)+'</div>':'')+(r.note?'<p class="note">대표 코멘트: '+esc(r.note)+'</p>':'')+'<label for="rNote">대표 코멘트 (반려하면 재작업 지시로 전달돼요)</label><textarea id="rNote" style="min-height:70px" placeholder="예: 더 구체적으로, 예산 포함해서"></textarea><div class="row"><button class="btn" style="background:var(--g);color:#fff" id="ok">승인</button><button class="btn c" id="no">반려 · 다시 보고</button><button class="btn o" id="close">닫기</button></div></div>';
+  $('mbox').innerHTML='<div class="detail"><div class="ph" style="margin-bottom:8px">'+av(u?u.animal:'bear','md')+'<div><p style="margin:0;font-size:13px;color:var(--mute)">'+esc(u?full(u)+' · '+u.lead:'')+' · '+fmt(r.time)+'</p><h2 style="font-size:22px;margin-top:2px">'+esc(r.title)+'</h2></div></div><p style="color:var(--mute);font-size:14px;margin:4px 0 10px">지시: '+esc(r.task)+(r.files&&r.files.length?'<br>첨부: '+esc(r.files.join(', ')):'')+'</p><p>'+esc(r.summary)+'</p><ul>'+(r.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(r.decision?'<div class="dec"><b>결정 필요:</b> '+esc(r.decision)+'</div>':'')+(r.note?'<p class="note">대표 코멘트: '+esc(r.note)+'</p>':'')+'<label for="rNote">대표 코멘트 (반려하면 재작업 지시로 전달돼요)</label><textarea id="rNote" style="min-height:70px" placeholder="예: 더 구체적으로, 예산 포함해서"></textarea><div class="row"><button class="btn" style="background:var(--g);color:#fff" id="ok">승인</button><button class="btn c" id="no">반려 · 다시 보고</button><button class="btn o" id="close">닫기</button></div></div>';
   openRep=id;$('modal').classList.add('on');render();
 }
 function closeModal(){$('modal').classList.remove('on');openRep=null;chatU=null}
@@ -277,21 +348,21 @@ function walk(from,animal){
 
 function parseJSON(t){const m=String(t).match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
 
-async function work(uid,task,prev){
+async function work(uid,task,prev,files){
+  files=files||[];
   const u=unit(uid);if(!u||busy[uid])return;
   if(!sample){alert2('동물 직원들의 보고는 Claude 앱이나 claude.ai에서 이 페이지를 열었을 때 작동합니다.');return}
-  busy[uid]=true;if(!prev){addLog(uid,'ceo','task',task);save()}render();
+  busy[uid]=true;if(!prev){addLog(uid,'ceo','task',task+fileNames(files));save()}render();
   const d=deptOf(u);
   const history=S.reports.filter(r=>r.unit===uid).slice(-3).map(r=>'- '+r.title+': '+r.summary).join('\n')||'(없음)';
   const today=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
   const who=u.parent?d.name+' '+u.name+'의 팀장 '+u.lead+'('+ANIMALS[u.animal].ko+')':u.name+'의 부장 '+u.lead+'('+ANIMALS[u.animal].ko+')';
   const kn=know(u)+(!u.parent?teams(u.id).map(t=>t.events&&t.events.length?'\n['+t.name+' 일정] '+t.events.map(e=>e.date+' '+e.text).join(' / '):'').join(''):'');
   const tl=!u.parent&&teams(u.id).length?'\n이 부의 팀: '+teams(u.id).map(t=>t.name+'('+t.role+')').join(', ')+'\n부장으로서 팀들의 분야를 아울러 보고하세요.':'';
-  const prompt='당신은 가상 회사 "'+S.company+'"의 '+who+'입니다.\n하는 일: '+u.role+tl+kn+'\n당신은 대표 박세진에게 업무 보고를 합니다. 오늘은 '+today+'입니다.\n\n대표의 지시: '+task+'\n'+(prev?'\n이전 보고가 반려되었습니다. 이전 보고: '+prev.title+' — '+prev.summary+'\n대표 코멘트: '+(prev.note||'더 나은 보고 요청')+'\n이 코멘트를 반영해 다시 보고하세요.\n':'')+'\n이 팀의 최근 보고(맥락):\n'+history+'\n\n규칙: 존댓말로, 대표가 바로 실행할 수 있게 구체적으로. 실시간 뉴스·가격·통계·제도 세부 내용처럼 확인할 수 없는 사실은 지어내지 말고, 필요하면 "확인 필요"라고 쓰세요.\n다른 말 없이 JSON 한 개만 출력:\n{"title":"보고 제목(25자 이내)","summary":"핵심 요약 2문장","items":["실행 항목이나 내용 3~6개"],"decision":"대표가 결정해야 할 것 한 문장, 없으면 빈 문자열"}';
+  const prompt='당신은 가상 회사 "'+S.company+'"의 '+who+'입니다.\n하는 일: '+u.role+tl+kn+'\n당신은 대표 박세진에게 업무 보고를 합니다. 오늘은 '+today+'입니다.\n\n대표의 지시: '+task+filePrompt(files)+(prev&&prev.files&&prev.files.length?'\n(처음 지시 때 첨부했던 파일: '+prev.files.join(', ')+' — 내용은 이전 보고에 반영돼 있음)':'')+'\n'+(prev?'\n이전 보고가 반려되었습니다. 이전 보고: '+prev.title+' — '+prev.summary+'\n대표 코멘트: '+(prev.note||'더 나은 보고 요청')+'\n이 코멘트를 반영해 다시 보고하세요.\n':'')+'\n이 팀의 최근 보고(맥락):\n'+history+'\n\n규칙: 존댓말로, 대표가 바로 실행할 수 있게 구체적으로. 실시간 뉴스·가격·통계·제도 세부 내용처럼 확인할 수 없는 사실은 지어내지 말고, 필요하면 "확인 필요"라고 쓰세요.\n다른 말 없이 JSON 한 개만 출력:\n{"title":"보고 제목(25자 이내)","summary":"핵심 요약 2문장","items":["실행 항목이나 내용 3~6개"],"decision":"대표가 결정해야 할 것 한 문장, 없으면 빈 문자열"}';
   let out=null;
   try{
-    if(typeof sample.json==='function'){out=await sample.json(prompt)}
-    else{const r=await sample(prompt);out=parseJSON(r.text)}
+    const r=await sample(prompt,await sampleOpts(files));out=parseJSON(r.text);
     if(typeof out==='string')out=parseJSON(out);
   }catch(e){
     busy[uid]=false;render();
@@ -300,7 +371,7 @@ async function work(uid,task,prev){
   busy[uid]=false;renderTop();
   await walk(d?d.id:uid,u.animal);
   const rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  S.reports.push({id:rid,unit:uid,task:task,title:String(out.title||'업무 보고'),summary:String(out.summary||''),items:Array.isArray(out.items)?out.items.map(String).slice(0,8):[],decision:String(out.decision||''),time:now(),status:'new'});
+  S.reports.push({id:rid,unit:uid,task:task,files:files.length?files.map(f=>f.name):(prev&&prev.files)||undefined,title:String(out.title||'업무 보고'),summary:String(out.summary||''),items:Array.isArray(out.items)?out.items.map(String).slice(0,8):[],decision:String(out.decision||''),time:now(),status:'new'});
   addLog(uid,'lead','report',String(out.title||'업무 보고')+'\n'+String(out.summary||''),rid);
   save();render();refreshChat();
 }
@@ -310,6 +381,7 @@ function alert2(msg){$('mbox').innerHTML='<p style="margin-top:0">'+esc(msg)+'</
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.r){if(t.dataset.r==='__add'){unitForm(null,null);return}sel=t.dataset.r;target=null;render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.dataset.rmatt){const [k,i]=t.dataset.rmatt.split(':');ATT[k].splice(+i,1);refreshAtt(k);return}
   if(t.dataset.open){showReport(t.dataset.open);return}
   if(t.dataset.chat){showChat(t.dataset.chat);return}
   if(t.dataset.tab){tab=t.dataset.tab;renderPanel();return}
@@ -318,16 +390,17 @@ document.addEventListener('click',e=>{
   if(t.dataset.addteam){unitForm(null,t.dataset.addteam);return}
   if(t.dataset.a){pickA=t.dataset.a;document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.a===pickA));return}
   switch(t.id){
-    case 'send':{const task=$('tTask').value.trim(),id=$('tUnit').value;if(!task){$('tTask').focus();return}$('tTask').value='';target=id;work(id,task);break}
+    case 'send':{const task=$('tTask').value.trim(),id=$('tUnit').value;if(!task){$('tTask').focus();return}if(ATT.order.some(f=>f.loading)){alert2('파일을 아직 읽는 중이에요. 잠시 후 다시 눌러 주세요.');return}$('tTask').value='';target=id;work(id,task,null,takeFiles('order'));break}
     case 'morning':depts().forEach(d=>work(d.id,'오늘의 정기 아침 보고: 부와 소속 팀들의 담당 분야에서 대표가 오늘 하면 좋을 일과 제안을 정리해 보고하라'));break;
     case 'close':closeModal();break;
     case 'talkTab':sel='ceo';tab='talk';render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});break;
-    case 'cMemo':{const m=$('cMsg').value.trim();if(!m){$('cMsg').focus();return}const u=unit(chatU);if(!u)return;$('cMsg').value='';
+    case 'cMemo':{if(ATT.chat.some(f=>f.loading))return;const fs=takeFiles('chat');const ft=fs.filter(f=>f.kind==='text');const skipped=fs.length-ft.length;
+      const m=($('cMsg').value.trim()+(ft.length?'\n\n'+ft.map(f=>'[파일: '+f.name+']\n'+f.text).join('\n\n'):'')).trim();if(!m){$('cMsg').focus();return}const u=unit(chatU);if(!u)return;$('cMsg').value='';
       const d=new Date();const tag=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       u.notes=((u.notes||'')+'\n\n['+tag+' 대표가 알려준 내용]\n'+m).trim();
-      addLog(chatU,'ceo','memo',m);addLog(chatU,'lead','chat','알겠습니다, 대표님. 자료에 기억해 두었어요. 앞으로 보고와 대화에 반영할게요.');
+      addLog(chatU,'ceo','memo',m.length>600?m.slice(0,600)+'…':m);addLog(chatU,'lead','chat','알겠습니다, 대표님. 자료에 기억해 두었어요. 앞으로 보고와 대화에 반영할게요.'+(skipped?' (사진·영상·음성은 자료로 기억할 수 없어서 뺐어요. 보내기나 업무 지시로 보여 주시거나, 내용을 글로 적어 주세요.)':''));
       save();refreshChat();break}
-    case 'cSend':{const m=$('cMsg').value.trim();if(!m){$('cMsg').focus();return}$('cMsg').value='';chat(chatU,m);break}
+    case 'cSend':{let m=$('cMsg').value.trim();if(ATT.chat.some(f=>f.loading))return;if(!m&&!ATT.chat.length){$('cMsg').focus();return}if(!m)m='첨부한 파일 확인해 주세요.';$('cMsg').value='';chat(chatU,m,takeFiles('chat'));break}
     case 'ok':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='approved';const n=$('rNote').value.trim();if(n)r.note=n;addLog(r.unit,'ceo','ok',n,r.id);save()}closeModal();render();break}
     case 'no':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='rejected';r.note=$('rNote').value.trim();addLog(r.unit,'ceo','no',r.note||'다시 보고해 주세요.',r.id);save();closeModal();render();work(r.unit,r.task,r)}break}
     case 'fSave':{const n=$('fN').value.trim();if(!n){$('fN').focus();return}
@@ -342,6 +415,7 @@ document.addEventListener('click',e=>{
     case 'cSave':{const v=$('cN').value.trim();if(v){S.company=v;save()}closeModal();render();break}
   }
 });
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='tFiles'||t.id==='cFiles'){addFiles(t.id==='tFiles'?'order':'chat',[...t.files]);t.value=''}});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
