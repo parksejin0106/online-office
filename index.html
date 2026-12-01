@@ -123,9 +123,15 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 .sign.big{font-size:16px;padding:5px 16px}
 .sign em,.dh em{font-style:normal;background:var(--coral);color:#fff;font-size:12px;font-weight:900;border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
 .chr{all:unset;cursor:pointer;position:absolute;left:62%;bottom:4%;width:27%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center}
-.rm.ceo .chr{left:59.2%;bottom:13%;width:17%}
+.rm.ceo .chr{left:35%;bottom:4%;width:17%}
+.rm.ceo .chr.meet-l{left:56.7%;bottom:calc(36% - .4*var(--cw))}
+.seatR,.meet-r{position:absolute;left:66.7%;bottom:calc(36% - .4*var(--cw));width:var(--cw);transform:translateX(-50%);z-index:3;pointer-events:none}
+.seatR{aspect-ratio:100/134;visibility:hidden}
+.meet-r .bd svg{display:block;width:100%;height:auto}
+.meet-r .say.on,.say.on{opacity:1}
+.meet-r .say{bottom:100%}
 .rm.k-chief .chr{width:21%}.rm.k-chief .chr.sit{width:21%;top:26%!important}
-@media(max-width:600px){.rm.ceo{aspect-ratio:3/2!important}.rm.ceo .chr{left:68.3%}}
+@media(max-width:600px){.rm.ceo{aspect-ratio:3/2!important}.rm.ceo .chr{left:20%}.rm.ceo .chr.meet-l{left:63.3%}.seatR,.meet-r{left:83.3%}.meet-r .say{left:auto;right:-4px;transform:none}}
 .chr:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:12px}
 .bd{display:block;width:100%;transform-origin:50% 100%;animation:br 3.2s ease-in-out infinite}
 .bd svg{display:block;width:100%;height:auto}
@@ -252,7 +258,7 @@ function save(){
   clearTimeout(saveT);saveT=setTimeout(async function pub(){
     if(!art)return;
     /* 저장하면 화면이 새로고침되므로, 직원이 일하는 중에는 끝날 때까지 기다렸다가 저장 */
-    if(Object.values(busy).some(Boolean)||Object.values(typing).some(Boolean)||Object.values(away).some(Boolean)||relaying>0||document.querySelector('.runner.go,.runner.arrived')){saveT=setTimeout(pub,1500);return}
+    if(Object.values(busy).some(Boolean)||Object.values(typing).some(Boolean)||Object.values(away).some(Boolean)||relaying>0||meet||document.querySelector('.runner.go,.runner.arrived')){saveT=setTimeout(pub,1500);return}
     const json=JSON.stringify(S).replace(/</g,'\\u003c');
     const html='<!DOCTYPE html>\n<html lang="ko">\n<head>\n'+HEAD+'\n</head>\n<body>\n'+SHELL+'\n<script type="application/json" id="state">'+json+'<\/script>\n'+MAIN+'\n</body>\n</html>';
     try{await art.publish(html)}catch(e){}
@@ -313,8 +319,9 @@ const F={
  deskOnly:(x,y,w)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="9" rx="4" fill="#f5dcb5"/><rect x="'+(x+3)+'" y="'+(y+8)+'" width="'+(w-6)+'" height="34" rx="6" fill="#dcae74"/><rect x="'+(x+w-30)+'" y="'+(y+14)+'" width="20" height="9" rx="3" fill="#c9965c"/><rect x="'+(x+w-30)+'" y="'+(y+27)+'" width="20" height="9" rx="3" fill="#c9965c"/>',
  monBack:(cx,y)=>'<rect x="'+(cx-4)+'" y="'+(y-4)+'" width="8" height="6" fill="#45556a"/><rect x="'+(cx-12)+'" y="'+(y+1)+'" width="24" height="4" rx="2" fill="#45556a"/><rect x="'+(cx-20)+'" y="'+(y-26)+'" width="40" height="24" rx="5" fill="#5d6e84"/><rect x="'+(cx-20)+'" y="'+(y-26)+'" width="40" height="5" rx="2.5" fill="#71839b"/><circle cx="'+cx+'" cy="'+(y-14)+'" r="3" fill="#8fa1b8"/>',
  chair:(cx)=>'<rect x="'+(cx-30)+'" y="64" width="60" height="52" rx="16" fill="#8fb8e8"/><rect x="'+(cx-30)+'" y="64" width="60" height="8" rx="4" fill="#b5d2f3"/>',
- sofa:(x)=>'<rect x="'+(x+4)+'" y="163" width="7" height="8" rx="2" fill="#4a3566"/><rect x="'+(x+99)+'" y="163" width="7" height="8" rx="2" fill="#4a3566"/><rect x="'+x+'" y="100" width="110" height="46" rx="14" fill="#7b5ea7"/><rect x="'+x+'" y="100" width="110" height="8" rx="4" fill="#9b80c4"/><rect x="'+(x+10)+'" y="112" width="43" height="26" rx="9" fill="#8a6db6"/><rect x="'+(x+57)+'" y="112" width="43" height="26" rx="9" fill="#8a6db6"/><rect x="'+(x+6)+'" y="135" width="98" height="9" rx="4.5" fill="#a58ad0"/><rect x="'+(x+4)+'" y="142" width="102" height="22" rx="7" fill="#6a4f93"/><path d="M'+(x+55)+' 145v16" stroke="#5a4280" stroke-width="2"/>',
- sofaArms:(x)=>'<rect x="'+(x-9)+'" y="122" width="21" height="8" rx="4" fill="#a58ad0"/><rect x="'+(x-9)+'" y="128" width="21" height="38" rx="8" fill="#7b5ea7"/><rect x="'+(x+98)+'" y="122" width="21" height="8" rx="4" fill="#a58ad0"/><rect x="'+(x+98)+'" y="128" width="21" height="38" rx="8" fill="#7b5ea7"/>',
+ win:(x,y,w,h)=>'<rect x="'+(x-6)+'" y="'+(y-4)+'" width="'+(w+12)+'" height="'+(h+8)+'" rx="8" fill="#fff"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="#bfe3fb"/><circle cx="'+(x+w*.75)+'" cy="'+(y+h*.3)+'" r="7" fill="#fff3b0"/><path d="M'+(x+8)+' '+(y+h-10)+'q12-14 24 0q10-10 20 0" fill="#fff" opacity=".9"/><path d="M'+(x+w/2)+' '+y+'v'+h+'M'+x+' '+(y+h/2)+'h'+w+'" stroke="#fff" stroke-width="4"/><path d="M'+(x-8)+' '+(y-6)+'q14 '+(h/2)+' 4 '+(h+12)+'h-6z" fill="#f6b6b6"/><path d="M'+(x+w+8)+' '+(y-6)+'q-14 '+(h/2)+' -4 '+(h+12)+'h6z" fill="#f6b6b6"/><rect x="'+(x-12)+'" y="'+(y-9)+'" width="'+(w+24)+'" height="5" rx="2.5" fill="#c9a06a"/>',
+ chairs:(a,b)=>[a,b].map(c=>'<rect x="'+(c-22)+'" y="98" width="44" height="40" rx="13" fill="#9fc4e8"/><rect x="'+(c-22)+'" y="98" width="44" height="7" rx="3.5" fill="#bcd8f2"/>').join(''),
+ mtable:(x,w)=>'<rect x="'+(x+12)+'" y="162" width="7" height="14" rx="2" fill="#c9a06a"/><rect x="'+(x+w-19)+'" y="162" width="7" height="14" rx="2" fill="#c9a06a"/><rect x="'+x+'" y="125" width="'+w+'" height="11" rx="5.5" fill="#fbe8c8"/><rect x="'+(x+4)+'" y="134" width="'+(w-8)+'" height="30" rx="8" fill="#e2bf8a"/><rect x="'+(x+18)+'" y="126.5" width="22" height="6" rx="1.5" fill="#fff"/><rect x="'+(x+w-44)+'" y="126.5" width="22" height="6" rx="1.5" fill="#fff"/><rect x="'+(x+w/2-4)+'" y="119" width="8" height="9" rx="2" fill="#f28b82"/>',
  plant:(x,y)=>'<circle cx="'+(x+4)+'" cy="'+(y-16)+'" r="11" fill="#7cc47f"/><circle cx="'+(x+20)+'" cy="'+(y-20)+'" r="13" fill="#5aa86a"/><circle cx="'+(x+12)+'" cy="'+(y-30)+'" r="11" fill="#8fd08f"/><rect x="'+x+'" y="'+(y-4)+'" width="26" height="6" rx="3" fill="#f6b39b"/><rect x="'+(x+2)+'" y="'+(y+1)+'" width="22" height="20" rx="6" fill="#e98a6a"/>',
  clock:(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="10" fill="#fff" stroke="#e1d6c6" stroke-width="2.5"/><path d="M'+x+' '+(y-6)+'V'+y+'h5" stroke="#7a6a58" stroke-width="2" fill="none" stroke-linecap="round"/>',
  frame:(x,y,c)=>'<rect x="'+x+'" y="'+y+'" width="30" height="22" rx="4" fill="#fff" stroke="#e1d6c6" stroke-width="2.5"/><path d="M'+(x+5)+' '+(y+17)+'l7-8 6 6 4-4 4 6Z" fill="'+c+'"/>'
@@ -322,7 +329,7 @@ const F={
 const DESK={team:[70,96],head:[64,92],chief:[70,96]};
 function roomSVG(kind,wall,w,sit){
   const W=w||300,base='<rect width="'+W+'" height="200" fill="'+wall+'"/><rect y="118" width="'+W+'" height="82" fill="#f7efe2"/>'+Array.from({length:Math.ceil(W/50)},(_,i)=>'<rect x="'+(i*50)+'" y="118" width="1.5" height="82" fill="#ecdfcc"/>').join('')+'<rect y="114" width="'+W+'" height="6" rx="2" fill="rgba(0,0,0,.06)"/>';
-  if(kind==='ceo')return base+F.frame(108,44,'#f59b23')+F.clock(500,48)+F.shelf(18,52,62,64)+F.plant(92,124)+F.desk(140,106,128)+F.sofa(300)+F.plant(548,124);
+  if(kind==='ceo')return base+F.win(325,24,90,62)+F.clock(500,48)+F.shelf(18,52,62,64)+F.plant(92,124)+F.desk(150,106,120)+F.chairs(340,400)+F.plant(548,124);
   const [dx,dw]=DESK[kind]||DESK.team;const dk=sit?F.chair(dx+dw/2):F.desk(dx,106,dw);
   if(kind==='head')return base+F.clock(150,30)+F.shelf(12,54,46,62)+dk+F.plant(266,112)+F.table(240,146,34);
   return base+F.frame(150,26,'#7cc47f')+F.shelf(12,54,46,62)+dk+F.plant(258,124);
@@ -339,14 +346,14 @@ function roomHTML(u,i,kind){
    (bubble===u.id?bubbleHTML(u):'')+'</div>';
 }
 function bubbleHTML(u){return '<div class="bub2" role="dialog"><b>'+esc(u.lead)+'</b><span>'+esc(u.role)+'</span><span class="row" style="margin-top:8px"><button class="btn s c" data-order2="'+esc(u.id)+'">일 시키기</button><button class="btn s o" data-chat="'+esc(u.id)+'">대화</button></span></div>'}
-let bubble=null;const away={};
+let bubble=null;const away={};let meet=null;
 function renderTop(){
   $('coName').textContent=S.company;
   const n=unread();
   $('sub').textContent='대표 박세진 · '+depts().length+'개 부 · 팀 '+S.units.filter(u=>u.parent).length+'개 · 결재 대기 '+n+'건';
   const nt=notices().slice(0,6);
-  const ceo='<div class="rm ceo" id="room-ceo"><svg class="rbg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+roomSVG('ceo','#fff3d6',600)+'</svg><svg class="dfg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+F.sofaArms(300)+'</svg><span class="sign big"><b>대표실</b>'+(n?'<em>'+n+'</em>':'')+'</span>'+
-    '<button class="chr" data-ch="ceo" aria-label="박세진 대표"><span class="bd">'+charSVG('tiger')+'</span><span class="tagn">박세진 대표</span></button>'+
+  const ceo='<div class="rm ceo" id="room-ceo"><svg class="rbg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+roomSVG('ceo','#fff3d6',600)+'</svg><svg class="dfg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+F.mtable(305,130)+'</svg><span class="sign big"><b>대표실</b>'+(n?'<em>'+n+'</em>':'')+'</span>'+
+    '<button class="chr'+(meet?' meet-l':'')+'" data-ch="ceo" aria-label="박세진 대표"><span class="bd">'+charSVG('tiger')+'</span><span class="tagn">박세진 대표</span></button><span class="seatR" id="seatR"></span>'+(meet?'<span class="meet-r"><span class="bd">'+charSVG(meet.animal)+'</span><span class="say on">'+esc(meet.say)+'</span></span>':'')+
     (bubble==='ceo'?'<div class="bub2"><b>박세진 대표</b><span>모든 부와 팀의 보고를 받고 결재합니다. 결재 대기 '+n+'건</span><span class="row" style="margin-top:8px"><button class="btn s c" data-r="ceo">결재함 열기</button><button class="btn s o" id="talkTab2">대화방</button></span></div>':'')+'</div>'+
     '<div class="cos">'+(unit('chief')?roomHTML(unit('chief'),7,'chief'):'')+(nt.length?'<div class="cork"><b>공지</b>'+nt.map(x=>'<span class="pin">'+av(x.u.animal,'sm')+'<span class="dd'+(x.d<=3?' hot':'')+'">'+(x.d===0?'D-DAY':'D-'+x.d)+'</span><span>'+esc(x.text)+' <span style="opacity:.65">· '+esc(x.u.lead)+'</span></span><button class="pinx" data-delev="'+esc(x.u.id)+'|'+esc(x.date)+'|'+esc(x.raw)+'" aria-label="공지 내리기">×</button></span>').join('')+'</div>':'')+'</div>';
   let ri=0;
@@ -527,7 +534,7 @@ function walk(from,animal,to,say){
     const lane=X(f.left+W/2+2);
     const p2=[lane,p1[1]];
     const p3=[lane,Y(rb.bottom+8)];
-    const p4=[X(rb.left+rb.width*(to==='ceo'?.47:.4)),Y(rb.top+rb.height*.95)];
+    const sr=to==='ceo'&&$('seatR')?$('seatR').getBoundingClientRect():null;const p4=sr?[X(sr.left+sr.width/2),Y(sr.bottom)]:[X(rb.left+rb.width*.4),Y(rb.top+rb.height*.95)];
     const pts=(Math.abs(p0[0]-p4[0])<4&&p0[1]<p4[1])?[p0,p4]:[p0,p1,p2,p3,p4];
     let L=0;const seg=[0];for(let i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(L)}
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -537,7 +544,7 @@ function walk(from,animal,to,say){
     const an=rn.animate(kf,{duration:dur,easing:'linear',fill:'forwards'});
     let raf;const follow=()=>{const r=rn.getBoundingClientRect(),mid=r.top+r.height/2,vh=innerHeight;if(mid<vh*.25||mid>vh*.75)window.scrollBy(0,(mid-vh/2)*.08);raf=requestAnimationFrame(follow)};
     if(!reduce)raf=requestAnimationFrame(follow);
-    an.onfinish=()=>{cancelAnimationFrame(raf);rn.className='runner arrived';setTimeout(()=>{rn.style.display='none';rn.className='runner';an.cancel();res()},reduce?300:1100)};
+    an.onfinish=()=>{cancelAnimationFrame(raf);if(to==='ceo'){rn.style.display='none';rn.className='runner';an.cancel();meet={animal,say:say||'보고드립니다!'};bubble=null;renderTop();setTimeout(()=>{meet=null;renderTop();res()},reduce?700:2800);return}rn.className='runner arrived';setTimeout(()=>{rn.style.display='none';rn.className='runner';an.cancel();res()},reduce?300:1100)};
   });
 }
 
