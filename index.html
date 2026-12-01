@@ -125,7 +125,7 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 .chr{all:unset;cursor:pointer;position:absolute;left:62%;bottom:4%;width:27%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center}
 .rm.ceo .chr{left:58%;width:17%}
 .rm.k-chief .chr{width:21%}.rm.k-chief .chr.sit{width:21%;top:26%!important}
-@media(max-width:600px){.rm.ceo{aspect-ratio:3/2!important}.rm.ceo .chr{width:31%}.rm.k-chief{aspect-ratio:2/1}.rm.k-chief .chr{width:15%}.rm.k-chief .chr.sit{width:15%;top:30%!important}}
+@media(max-width:600px){.rm.ceo{aspect-ratio:3/2!important}}
 .chr:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:12px}
 .bd{display:block;width:100%;transform-origin:50% 100%;animation:br 3.2s ease-in-out infinite}
 .bd svg{display:block;width:100%;height:auto}
@@ -155,7 +155,10 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 .rms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 14px;padding-top:8px}
 @media(max-width:600px){.rms{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}.floor{padding:8px}.dept{padding:8px}.sign{font-size:12px;padding:3px 8px}.tagn{font-size:11px;padding:0 6px}.chr{width:32%}.dh{font-size:17px}}
 .addd{display:block;width:100%;margin-top:16px;min-height:52px;border:2px dashed #c9b9a3;border-radius:14px;background:transparent;color:#7a6a58;font:inherit;font-weight:700;cursor:pointer}
-.runner{width:56px;height:auto;transition:none!important;z-index:20;pointer-events:none}
+:root{--cw:clamp(46px,12vw,70px)}
+.chr,.rm.ceo .chr,.rm.k-chief .chr{width:var(--cw)!important}
+.chr.sit{top:auto!important;bottom:calc(45% - .39*var(--cw))!important}
+.runner{width:var(--cw);height:auto;transition:none!important;z-index:20;pointer-events:none}
 .runner .hopper svg{display:block;width:100%;height:auto}
 .runner.go .hopper{animation:hop .2s ease-in-out infinite alternate}
 .runner.go .hd{transform-box:fill-box;transform-origin:50% 88%;animation:wob .3s ease-in-out infinite alternate}
@@ -262,43 +265,16 @@ function notices(){const t=today0();const out=[];S.units.forEach(u=>(u.events||[
 function roster(){const c=unit('chief');return '\n\n[회사 직원 명단] 대표 박세진(호랑이) / '+(c?'비서실장 '+c.lead+'('+ANIMALS[c.animal].ko+') / ':'')+depts().map(d=>d.name+': '+d.lead+'('+ANIMALS[d.animal].ko+') 부장'+teams(d.id).map(t=>', '+t.name+' '+t.lead+'('+ANIMALS[t.animal].ko+')').join('')).join(' / ')}
 function know(u){const t=today0();const ev=(u.events||[]).map(e=>'- '+e.date+' '+e.text+(new Date(e.date+'T00:00:00')<t?' (지난 일정)':'')).join('\n');return roster()+(u.notes?'\n\n[당신이 알고 있는 자료 — 대표와 Claude가 나눈 대화에서 정리한 내용]\n'+u.notes:'')+(ev?'\n\n[담당 일정]\n'+ev:'')}
 /* ---- 사무실 일러스트 ---- */
-const TIGER_HEAD='<defs><radialGradient id="tgf" cx="50%" cy="36%" r="64%"><stop offset="0" stop-color="#fbae52"/><stop offset="1" stop-color="#df701a"/></radialGradient></defs>'+
- '<circle cx="20" cy="26" r="13" fill="#2a1d14"/><circle cx="80" cy="26" r="13" fill="#2a1d14"/><circle cx="21" cy="27" r="10.5" fill="#e98227"/><circle cx="79" cy="27" r="10.5" fill="#e98227"/><circle cx="22" cy="29" r="6" fill="#fbe9d4"/><circle cx="78" cy="29" r="6" fill="#fbe9d4"/>'+
- '<path d="M12 58 L3 64 L12 67 L5 75 L16 74 L13 84 L26 79 L50 89 L74 79 L87 84 L84 74 L95 75 L88 67 L97 64 L88 58Z" fill="#fbf3ea"/>'+
- '<path d="M50 16C76 16 90 34 90 56C90 74 74 86 50 86C26 86 10 74 10 56C10 34 24 16 50 16Z" fill="url(#tgf)"/>'+
- '<ellipse cx="35" cy="41" rx="8" ry="4.2" fill="#fff4e6"/><ellipse cx="65" cy="41" rx="8" ry="4.2" fill="#fff4e6"/>'+
- '<ellipse cx="40" cy="69" rx="13" ry="10" fill="#fff8ef"/><ellipse cx="60" cy="69" rx="13" ry="10" fill="#fff8ef"/><ellipse cx="50" cy="78" rx="10" ry="7" fill="#fff8ef"/>'+
- '<path d="M50 17L46.5 29L50 34L53.5 29Z" fill="#231812"/><path d="M41 20Q44 27 40 33Q37.5 26 41 20Z" fill="#231812"/><path d="M59 20Q56 27 60 33Q62.5 26 59 20Z" fill="#231812"/>'+
- '<path d="M32 23Q37 28 33.5 34M68 23Q63 28 66.5 34" stroke="#231812" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
- '<path d="M10.5 47Q20 50 25 45Q19 54 10.5 53Z" fill="#231812"/><path d="M89.5 47Q80 50 75 45Q81 54 89.5 53Z" fill="#231812"/>'+
- '<path d="M11.5 59Q21 60 26.5 55Q21 64 12.5 65Z" fill="#231812"/><path d="M88.5 59Q79 60 73.5 55Q79 64 87.5 65Z" fill="#231812"/>'+
- '<path d="M16 71Q24 70 28 65.5Q25 73 18.5 75.5Z" fill="#231812"/><path d="M84 71Q76 70 72 65.5Q75 73 81.5 75.5Z" fill="#231812"/>'+
- '<path d="M27.5 51Q35 43.5 43.5 50Q36 56.5 27.5 51Z" fill="#f4c033" stroke="#231812" stroke-width="2.1"/><path d="M72.5 51Q65 43.5 56.5 50Q64 56.5 72.5 51Z" fill="#f4c033" stroke="#231812" stroke-width="2.1"/>'+
- '<circle cx="36" cy="50.3" r="3.3" fill="#14100c"/><circle cx="64" cy="50.3" r="3.3" fill="#14100c"/><circle cx="37.3" cy="49" r="1.15" fill="#fff"/><circle cx="65.3" cy="49" r="1.15" fill="#fff"/>'+
- '<path d="M43.5 50Q45.5 56 44.3 61.5M56.5 50Q54.5 56 55.7 61.5" stroke="#231812" stroke-width="1.7" fill="none" stroke-linecap="round"/>'+
- '<path d="M44.5 57.5Q50 54.5 55.5 57.5L53 63H47Z" fill="#f7a650"/>'+
- '<path d="M42.5 62Q50 58.5 57.5 62Q55.5 68.5 50 69.5Q44.5 68.5 42.5 62Z" fill="#c9675e" stroke="#3a2018" stroke-width="1.4"/><path d="M46 62Q50 60.5 54 62" stroke="#e79a92" stroke-width="1.4" fill="none" stroke-linecap="round"/>'+
- '<path d="M50 69.5V73.5M50 73.5Q45 78.5 39.5 75.5M50 73.5Q55 78.5 60.5 75.5" stroke="#3a2018" stroke-width="1.8" fill="none" stroke-linecap="round"/>'+
- '<g fill="#5a3a28"><circle cx="38" cy="68" r=".95"/><circle cx="34" cy="70.5" r=".95"/><circle cx="38.5" cy="72.5" r=".95"/><circle cx="62" cy="68" r=".95"/><circle cx="66" cy="70.5" r=".95"/><circle cx="61.5" cy="72.5" r=".95"/></g>'+
- '<path d="M31 70L11 66.5M31 73L12 75.5M69 70L89 66.5M69 73L88 75.5" stroke="#fff" stroke-width="1.1" opacity=".95" stroke-linecap="round"/>';
-const TIGER_BODY='<ellipse cx="50" cy="129" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>'+
- '<ellipse cx="38" cy="125" rx="9.5" ry="5.8" fill="#ec8429" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/><ellipse cx="62" cy="125" rx="9.5" ry="5.8" fill="#ec8429" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/><path d="M35 124v3M40 124v3M59 124v3M64 124v3" stroke="#7a3d12" stroke-width="1.2" stroke-linecap="round"/>'+
- '<path d="M26.5 124c-2-27 8.5-39 23.5-39s25.5 12 23.5 39Z" fill="#ec8429" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/>'+
- '<path d="M39 89Q50 96 61 89L58.5 124H41.5Z" fill="#fff6ea"/>'+
- '<path d="M46.5 91.5H53.5L51.5 96L54.5 112L50 117L45.5 112L48.5 96Z" fill="#c8362b"/><path d="M46.5 91.5H53.5L51.5 96H48.5Z" fill="#a52a21"/>'+
- '<path d="M28.5 103q6.5.5 10-3M28 112q7 .5 10.5-3M28.5 120q6 .5 9-2.5M71.5 103q-6.5.5-10-3M72 112q-7 .5-10.5-3M71.5 120q-6 .5-9-2.5" stroke="#231812" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
- '<ellipse cx="24.5" cy="106" rx="6.5" ry="11" fill="#ec8429" stroke="rgba(0,0,0,.2)" stroke-width="1.2" transform="rotate(16 24.5 106)"/><ellipse cx="75.5" cy="106" rx="6.5" ry="11" fill="#ec8429" stroke="rgba(0,0,0,.2)" stroke-width="1.2" transform="rotate(-16 75.5 106)"/>'+
- '<path d="M20 102l7 1.5M19.5 108l7 1M80 102l-7 1.5M80.5 108l-7 1" stroke="#231812" stroke-width="2.2" stroke-linecap="round"/>';
-
+const TIGER_HEAD='<circle cx="22" cy="24" r="12" fill="#f08a24"/><circle cx="78" cy="24" r="12" fill="#f08a24"/><circle cx="22" cy="25" r="6.5" fill="#fff1e0"/><circle cx="78" cy="25" r="6.5" fill="#fff1e0"/><circle cx="50" cy="55" r="37" fill="#f7962e"/><path d="M50 19L46.5 29L50 32L53.5 29ZM40 21Q42.5 27 40 31Q37.5 26 40 21ZM60 21Q57.5 27 60 31Q62.5 26 60 21Z" fill="#3a2418"/><path d="M14 47q7 1 10-2M13.5 57q7 1 10-2M86 47q-7 1-10-2M86.5 57q-7 1-10-2" stroke="#3a2418" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="71" rx="20" ry="14" fill="#fff6ea"/>'+E(36,50)+E(64,50)+'<circle cx="29" cy="63" r="5" fill="#f7a1a1" opacity=".7"/><circle cx="71" cy="63" r="5" fill="#f7a1a1" opacity=".7"/><path d="M45 63Q50 61 55 63Q53 67 50 68Q47 67 45 63Z" fill="#e8737a"/><path d="M50 68v3.5M44.5 74q5.5 4 11 0" stroke="#3a2418" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
 ANIMALS.tiger.svg=TIGER_HEAD;
 const BODY={bear:['#9b6a40','#e4c39a'],tiger:['#f5952c','#fff4e6'],owl:['#7d573c','#e9d3b4'],turtle:['#3f7d3a','#bfe0a8'],penguin:['#22303a','#ffffff'],dog:['#e8b27a','#fff1df'],eagle:['#6b4226','#f2e6d8'],fox:['#f2782f','#fff4ea'],cat:['#a3a8af','#eceef0'],rabbit:['#f4f1ee','#fde4ec'],panda:['#2a2a28','#ffffff'],lion:['#e9a63c','#fff0c2'],raccoon:['#8a847f','#f2eee9'],koala:['#3f4a5a','#e8ecf0'],cheetah:['#f2c14e','#fff4dc'],wolf:['#7d8894','#eef1f4']};
-function charSVG(k){if(k==='tiger')return '<svg viewBox="0 0 100 134" aria-hidden="true">'+TIGER_BODY+'<g class="hd"><g transform="translate(2 -2) scale(.96)">'+TIGER_HEAD+'</g></g></svg>';const a=ANIMALS[k]||ANIMALS.bear;const [b,bl]=BODY[k]||['#bbb','#eee'];
+function charSVG(k){const a=ANIMALS[k]||ANIMALS.bear;const [b,bl]=BODY[k]||['#bbb','#eee'];
   return '<svg viewBox="0 0 100 134" aria-hidden="true"><ellipse cx="50" cy="129" rx="27" ry="4.5" fill="rgba(0,0,0,.13)"/>'+
   '<ellipse cx="38" cy="125" rx="9" ry="5.5" fill="'+b+'" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/><ellipse cx="62" cy="125" rx="9" ry="5.5" fill="'+b+'" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>'+
   '<path d="M27 124c-2-26 8-38 23-38s25 12 23 38Z" fill="'+b+'" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>'+
   '<ellipse cx="50" cy="110" rx="12" ry="11" fill="'+bl+'"/>'+
   '<ellipse cx="25" cy="106" rx="6" ry="10" fill="'+b+'" stroke="rgba(0,0,0,.18)" stroke-width="1.2" transform="rotate(18 25 106)"/><ellipse cx="75" cy="106" rx="6" ry="10" fill="'+b+'" stroke="rgba(0,0,0,.18)" stroke-width="1.2" transform="rotate(-18 75 106)"/>'+
-  '<g class="hd"><g transform="translate(4 0) scale(.92)">'+a.svg+'</g></g></svg>'}
+  '<g class="hd"><g transform="translate(4 0) scale(.92)">'+a.svg+'</g></g>'+(k==='tiger'?'<path d="M50 91L38.5 84.5Q36 91 38.5 97.5ZM50 91L61.5 84.5Q64 91 61.5 97.5Z" fill="#d93a3a" stroke="#a52525" stroke-width="1.2" stroke-linejoin="round"/><rect x="46.5" y="87.5" width="7" height="7" rx="2.5" fill="#b52b2b"/>':'')+'</svg>'}
 const PASTEL=['#fde2e4','#dff0ea','#dfe7fd','#fff1c1','#ece1f7','#d9f2e3','#ffe5d0','#e0f0fb','#f9e0ef','#e8f5d0'];
 const pastel=i=>PASTEL[i%PASTEL.length];
 /* 가구: 앞면 + 윗면만 보이는 둥근 모양 */
@@ -516,7 +492,7 @@ function walk(from,animal,to,say){
     if(!a||!b||!rn.animate){res();return}
     rn.innerHTML='<div class="hopper">'+charSVG(animal)+'</div><span class="say">'+esc(say||'보고드립니다!')+'</span>';
     const f=fl.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
-    const W=56,H=W*1.34,X=r=>r-f.left-W/2,Y=r=>r-f.top-H;
+    const cc=document.querySelector('#room-ceo .chr');const W=cc?cc.getBoundingClientRect().width:56,H=W*1.34,X=r=>r-f.left-W/2,Y=r=>r-f.top-H;
     const p0=[X(ra.left+ra.width*.62),Y(ra.top+ra.height*.96)];
     const p1=[p0[0],Y(ra.bottom+12)];
     const lane=X(f.left+W/2+2);
