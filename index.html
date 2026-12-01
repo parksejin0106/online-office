@@ -138,6 +138,8 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 .bub2 b{font-size:15px}
 .cork{display:grid;gap:6px;background:#e7c99a;border:5px solid #c9a06a;border-radius:12px;padding:10px 12px;margin:0 0 16px;color:#3b2f25;box-shadow:0 4px 10px rgba(60,40,20,.12)}
 .cork b{font-size:13px}
+.pinx{all:unset;cursor:pointer;margin-left:auto;flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:#8a7a68;font-weight:900}
+.pinx:focus-visible{outline:2px solid var(--coral)}
 .pin{display:flex;align-items:center;gap:8px;background:#fffdf5;border-radius:8px;padding:4px 8px;font-size:14px}
 .dept{margin-top:18px;padding:12px;border-radius:18px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .dept.sel{box-shadow:inset 0 0 0 3px var(--coral)}
@@ -249,7 +251,7 @@ function save(){
 
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const WD='일월화수목금토';
-function notices(){const t=today0();const out=[];S.units.forEach(u=>(u.events||[]).forEach(ev=>{const d=new Date(ev.date+'T00:00:00');if(isNaN(d))return;const diff=Math.round((d-t)/864e5);if(diff>=0&&diff<=100)out.push({u,d:diff,date:ev.date,text:(d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+') '+ev.text})}));return out.sort((a,b)=>a.d-b.d)}
+function notices(){const t=today0();const out=[];S.units.forEach(u=>(u.events||[]).forEach(ev=>{const d=new Date(ev.date+'T00:00:00');if(isNaN(d))return;const diff=Math.round((d-t)/864e5);if(diff>=0&&diff<=100)out.push({u,d:diff,date:ev.date,raw:ev.text,text:(d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+') '+ev.text})}));return out.sort((a,b)=>a.d-b.d)}
 function roster(){return '\n\n[회사 직원 명단] 대표 박세진(호랑이) / '+depts().map(d=>d.name+': '+d.lead+'('+ANIMALS[d.animal].ko+') 부장'+teams(d.id).map(t=>', '+t.name+' '+t.lead+'('+ANIMALS[t.animal].ko+')').join('')).join(' / ')}
 function know(u){const t=today0();const ev=(u.events||[]).map(e=>'- '+e.date+' '+e.text+(new Date(e.date+'T00:00:00')<t?' (지난 일정)':'')).join('\n');return roster()+(u.notes?'\n\n[당신이 알고 있는 자료 — 대표와 Claude가 나눈 대화에서 정리한 내용]\n'+u.notes:'')+(ev?'\n\n[담당 일정]\n'+ev:'')}
 /* ---- 사무실 일러스트 ---- */
@@ -301,11 +303,11 @@ function renderTop(){
   $('coName').textContent=S.company;
   const n=unread();
   $('sub').textContent='대표 박세진 · '+depts().length+'개 부 · 팀 '+S.units.filter(u=>u.parent).length+'개 · 결재 대기 '+n+'건';
-  const nt=notices().slice(0,4);
+  const nt=notices().slice(0,6);
   const ceo='<div class="rm ceo" id="room-ceo"><svg class="rbg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+roomSVG('ceo','#fff3d6',600)+'</svg><span class="sign big"><b>대표실</b>'+(n?'<em>'+n+'</em>':'')+'</span>'+
     '<button class="chr" data-ch="ceo" aria-label="박세진 대표"><span class="bd">'+charSVG('tiger')+'</span><span class="tagn">박세진 대표</span></button>'+
     (bubble==='ceo'?'<div class="bub2"><b>박세진 대표</b><span>모든 부와 팀의 보고를 받고 결재합니다. 결재 대기 '+n+'건</span><span class="row" style="margin-top:8px"><button class="btn s c" data-r="ceo">결재함 열기</button><button class="btn s o" id="talkTab2">대화방</button></span></div>':'')+'</div>'+
-    (nt.length?'<div class="cork"><b>공지</b>'+nt.map(x=>'<span class="pin">'+av(x.u.animal,'sm')+'<span class="dd'+(x.d<=3?' hot':'')+'">'+(x.d===0?'D-DAY':'D-'+x.d)+'</span><span>'+esc(x.text)+' <span style="opacity:.65">· '+esc(x.u.lead)+'</span></span></span>').join('')+'</div>':'');
+    (nt.length?'<div class="cork"><b>공지</b>'+nt.map(x=>'<span class="pin">'+av(x.u.animal,'sm')+'<span class="dd'+(x.d<=3?' hot':'')+'">'+(x.d===0?'D-DAY':'D-'+x.d)+'</span><span>'+esc(x.text)+' <span style="opacity:.65">· '+esc(x.u.lead)+'</span></span><button class="pinx" data-delev="'+esc(x.u.id)+'|'+esc(x.date)+'|'+esc(x.raw)+'" aria-label="공지 내리기">×</button></span>').join('')+'</div>':'');
   let ri=0;
   const rs=depts().map(d=>{const ids=fam(d.id);const u=unread(ids);
     return '<section class="dept'+(sel===d.id?' sel':'')+'" style="--dc:'+esc(d.color||'#00463c')+'"><button class="dh" data-r="'+esc(d.id)+'"><i></i>'+esc(d.name)+(u?'<em>'+u+'</em>':'')+'<span>부 업무 보기 ›</span></button><div class="rms">'+roomHTML(d,ri++,'head')+teams(d.id).map(t=>roomHTML(t,ri++,'team')).join('')+'</div></section>'}).join('');
@@ -456,7 +458,7 @@ function showReport(id){
   const r=S.reports.find(x=>x.id===id);if(!r)return;
   if(r.status==='new'){r.status='read';save()}
   const u=unit(r.unit);
-  $('mbox').innerHTML='<div class="detail"><div class="ph" style="margin-bottom:8px">'+av(u?u.animal:'bear','md')+'<div><p style="margin:0;font-size:13px;color:var(--mute)">'+esc(u?full(u)+' · '+u.lead:'')+' · '+fmt(r.time)+'</p><h2 style="font-size:22px;margin-top:2px">'+esc(r.title)+'</h2></div></div><p style="color:var(--mute);font-size:14px;margin:4px 0 10px">지시: '+esc(r.task)+(r.files&&r.files.length?'<br>첨부: '+esc(r.files.join(', ')):'')+'</p><p>'+esc(r.summary)+'</p><ul>'+(r.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(r.decision?'<div class="dec"><b>결정 필요:</b> '+esc(r.decision)+'</div>':'')+(r.note?'<p class="note">대표 코멘트: '+esc(r.note)+'</p>':'')+'<label for="rNote">대표 코멘트 (반려하면 재작업 지시로 전달돼요)</label><textarea id="rNote" style="min-height:70px" placeholder="예: 더 구체적으로, 예산 포함해서"></textarea><div class="row"><button class="btn" style="background:var(--g);color:#fff" id="ok">승인</button><button class="btn c" id="no">반려 · 다시 보고</button><button class="btn o" id="close">닫기</button></div></div>';
+  $('mbox').innerHTML='<div class="detail"><div class="ph" style="margin-bottom:8px">'+av(u?u.animal:'bear','md')+'<div><p style="margin:0;font-size:13px;color:var(--mute)">'+esc(u?full(u)+' · '+u.lead:'')+' · '+fmt(r.time)+'</p><h2 style="font-size:22px;margin-top:2px">'+esc(r.title)+'</h2></div></div><p style="color:var(--mute);font-size:14px;margin:4px 0 10px">지시: '+esc(r.task)+(r.files&&r.files.length?'<br>첨부: '+esc(r.files.join(', ')):'')+'</p><p>'+esc(r.summary)+'</p><ul>'+(r.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(r.decision?'<div class="dec"><b>결정 필요:</b> '+esc(r.decision)+'</div>':'')+(r.events&&r.events.length?'<div class="dec" style="background:#e6f5c8;color:#173a33"><b>공지판에 올렸어요:</b> '+r.events.map(e=>esc(e.date.slice(5).replace('-','/')+' '+e.text)).join(' / ')+'</div>':'')+(r.note?'<p class="note">대표 코멘트: '+esc(r.note)+'</p>':'')+'<label for="rNote">대표 코멘트 (반려하면 재작업 지시로 전달돼요)</label><textarea id="rNote" style="min-height:70px" placeholder="예: 더 구체적으로, 예산 포함해서"></textarea><div class="row"><button class="btn" style="background:var(--g);color:#fff" id="ok">승인</button><button class="btn c" id="no">반려 · 다시 보고</button><button class="btn o" id="close">닫기</button></div></div>';
   openRep=id;$('modal').classList.add('on');render();
 }
 function closeModal(){$('modal').classList.remove('on');openRep=null;chatU=null}
@@ -510,7 +512,7 @@ async function work(uid,task,prev,files,again){
   const who=u.parent?d.name+' '+u.name+'의 팀장 '+u.lead+'('+ANIMALS[u.animal].ko+')':u.name+'의 부장 '+u.lead+'('+ANIMALS[u.animal].ko+')';
   const kn=know(u)+(!u.parent?teams(u.id).map(t=>t.events&&t.events.length?'\n['+t.name+' 일정] '+t.events.map(e=>e.date+' '+e.text).join(' / '):'').join(''):'');
   const tl=!u.parent&&teams(u.id).length?'\n이 부의 팀과 팀장: '+teams(u.id).map(t=>t.name+' — '+t.lead+'('+ANIMALS[t.animal].ko+'), '+t.role).join(' / ')+'\n부장으로서 팀들의 분야를 아울러 보고하세요.':'';
-  const prompt='당신은 가상 회사 "'+S.company+'"의 '+who+'입니다.\n하는 일: '+u.role+tl+kn+'\n당신은 대표 박세진에게 업무 보고를 합니다. 오늘은 '+today+'입니다.\n\n대표의 지시: '+task+filePrompt(files)+(prev&&prev.files&&prev.files.length?'\n(처음 지시 때 첨부했던 파일: '+prev.files.join(', ')+' — 내용은 이전 보고에 반영돼 있음)':'')+'\n'+(prev?'\n이전 보고가 반려되었습니다. 이전 보고: '+prev.title+' — '+prev.summary+'\n대표 코멘트: '+(prev.note||'더 나은 보고 요청')+'\n이 코멘트를 반영해 다시 보고하세요.\n':'')+'\n이 팀의 최근 보고(맥락):\n'+history+'\n\n규칙: 존댓말로, 대표가 바로 실행할 수 있게 구체적으로. 실시간 뉴스·가격·통계·제도 세부 내용처럼 확인할 수 없는 사실은 지어내지 말고, 필요하면 "확인 필요"라고 쓰세요.\n다른 말 없이 JSON 한 개만 출력:\n{"title":"보고 제목(25자 이내)","summary":"핵심 요약 2문장","items":["실행 항목이나 내용 3~6개"],"decision":"대표가 결정해야 할 것 한 문장, 없으면 빈 문자열"}';
+  const prompt='당신은 가상 회사 "'+S.company+'"의 '+who+'입니다.\n하는 일: '+u.role+tl+kn+'\n당신은 대표 박세진에게 업무 보고를 합니다. 오늘은 '+today+'입니다.\n\n대표의 지시: '+task+filePrompt(files)+(prev&&prev.files&&prev.files.length?'\n(처음 지시 때 첨부했던 파일: '+prev.files.join(', ')+' — 내용은 이전 보고에 반영돼 있음)':'')+'\n'+(prev?'\n이전 보고가 반려되었습니다. 이전 보고: '+prev.title+' — '+prev.summary+'\n대표 코멘트: '+(prev.note||'더 나은 보고 요청')+'\n이 코멘트를 반영해 다시 보고하세요.\n':'')+'\n이 팀의 최근 보고(맥락):\n'+history+'\n\n규칙: 존댓말로, 대표가 바로 실행할 수 있게 구체적으로. 실시간 뉴스·가격·통계·제도 세부 내용처럼 확인할 수 없는 사실은 지어내지 말고, 필요하면 "확인 필요"라고 쓰세요.\n다른 말 없이 JSON 한 개만 출력:\n{"title":"보고 제목(25자 이내)","summary":"핵심 요약 2문장","items":["실행 항목이나 내용 3~6개"],"decision":"대표가 결정해야 할 것 한 문장, 없으면 빈 문자열","events":[{"date":"YYYY-MM-DD","text":"공지판에 올릴 일정 한 줄(시간·장소 포함, 30자 안팎)"}]}\n\nevents 규칙: 지시·첨부 파일·사진에 날짜가 정해진 일정(출발, 마감, 면접, 시험, 예약, 제출 기한 등)이 있으면 events에 넣으세요. 대표의 회사 공지판에 자동으로 올라갑니다. 확실한 날짜만, 연도는 오늘 기준으로 판단해 YYYY-MM-DD로. "N시간 전에 알려 달라" 같은 요청이 있으면 그 시각을 text에 함께 적으세요(예: "KTX 대구→서울 09:30 출발 (07:30 출발 준비 알림)"). 날짜 있는 일정이 없으면 빈 배열 [].';
   let out=null;
   try{
     const r=await ask(prompt,await sampleOpts(files));out=parseJSON(r.text);
@@ -523,7 +525,9 @@ async function work(uid,task,prev,files,again){
   await walk(uid,u.animal);away[uid]=false;
   const rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   S.reports.push({id:rid,unit:uid,task:task,files:files.length?files.map(f=>f.name):(prev&&prev.files)||undefined,title:String(out.title||'업무 보고'),summary:String(out.summary||''),items:Array.isArray(out.items)?out.items.map(String).slice(0,8):[],decision:String(out.decision||''),time:now(),status:'new'});
-  addLog(uid,'lead','report',String(out.title||'업무 보고')+'\n'+String(out.summary||''),rid);
+  const evs=Array.isArray(out.events)?out.events.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(String(e.date))&&e.text).slice(0,6).map(e=>({date:String(e.date),text:String(e.text).slice(0,80)})):[];
+  if(evs.length){u.events=u.events||[];evs.forEach(e=>{if(!u.events.some(x=>x.date===e.date&&x.text===e.text))u.events.push(e)});u.events.sort((a,b)=>a.date.localeCompare(b.date));S.reports[S.reports.length-1].events=evs}
+  addLog(uid,'lead','report',String(out.title||'업무 보고')+'\n'+String(out.summary||'')+(evs.length?'\n[공지판에 올림] '+evs.map(e=>e.date.slice(5).replace('-','/')+' '+e.text).join(', '):''),rid);
   save();render();refreshChat();
 }
 
@@ -536,6 +540,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.order2){const u=unit(t.dataset.order2);bubble=null;sel=deptOf(u).id;target=u.id;render();const b=$('orderBox');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});$('tTask').focus({preventScroll:true})}return}
   if(t.id==='talkTab2'){bubble=null;sel='ceo';tab='talk';render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.dataset.mic){micStart(t.dataset.mic);return}
+  if(t.dataset.delev){const [uid,date,...rest]=t.dataset.delev.split('|');const txt=rest.join('|');const u=unit(uid);if(u&&u.events){u.events=u.events.filter(e=>!(e.date===date&&e.text===txt));save();renderTop()}return}
   if(t.dataset.retry){const uid=t.dataset.retry;const L=S.log.filter(x=>x.unit===uid);const p=pendingOf(uid,L);if(p){const txt=p.text.replace(/\n\(첨부: [^)]*\)$/,'');if(p.kind==='task')work(uid,txt,null,[],true);else chat(uid,txt,[],true)}return}
   if(t.dataset.rmatt){const [k,i]=t.dataset.rmatt.split(':');ATT[k].splice(+i,1);refreshAtt(k);return}
   if(t.dataset.open){showReport(t.dataset.open);return}
