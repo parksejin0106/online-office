@@ -6,9 +6,9 @@
 <title>나의 온라인 사무실</title>
 <link data-own rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style data-own>
-/* VOICE: 내 회사를 운영하는 듯한 자신감, 간결한 업무 톤
-   IDEA: 위에서 내려다본 사무실 층 도면 — 대표실과 부서 방, 복도를 오가는 보고 담당자
-   PICTURE: 진녹색 바닥 위 방 타일 도면, 보고자가 대표실로 걸어감
+/* VOICE: 동물 직원들이 일하는 아기자기하지만 일 잘하는 회사
+   IDEA: 위에서 내려다본 사무실 층 도면 — 대표실과 부 방, 방마다 동물 부장과 팀원들
+   PICTURE: 진녹색 바닥 위 방 타일, 각 방에 동물 얼굴, 보고 담당자가 대표실로 걸어감
    COLOUR and TYPE: 딥그린 #00463c, 라임화이트 #e6f5c8, 코랄 #ff6f59 / Noto Sans KR
    LAYOUT: 상단 도면(그림), 아래 선택한 방의 업무 패널 */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#10201c,#e9f1ee);--mute:light-dark(#5a6b66,#9fb2ab);--line:light-dark(#dfe7e4,#25312d);--card:light-dark(#f5f8f7,#161f1c);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59}
@@ -23,38 +23,48 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:900;lett
 h1 button{all:unset;cursor:text;border-bottom:2px dashed transparent}h1 button:focus-visible,h1 button:hover{border-color:var(--lime)}
 .sub{color:var(--lime);margin:6px 0 0;font-size:15px}
 .btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;background:var(--lime);color:var(--g)}
-.btn.c{background:var(--coral);color:#fff}.btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.btn:disabled{opacity:.5;cursor:default}.btn:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn.c{background:var(--coral);color:#fff}.btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.s{min-height:38px;font-size:14px;padding:0 12px}
+.btn:disabled{opacity:.5;cursor:default}button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .floor{position:relative;border-radius:20px;padding:14px;background:repeating-linear-gradient(90deg,#00382f 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,#00382f 0 1px,transparent 1px 28px),#004f43;box-shadow:inset 0 0 0 2px #0a6a5a}
-.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.room{position:relative;text-align:left;font:inherit;color:var(--g);background:var(--lime);border:0;border-radius:14px;padding:14px;min-height:118px;cursor:pointer;box-shadow:0 6px 0 #9fc07a,0 10px 18px rgba(0,0,0,.25);transition:transform .15s}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.room{position:relative;text-align:left;font:inherit;color:var(--g);background:var(--lime);border:0;border-radius:16px;padding:14px;min-height:150px;cursor:pointer;box-shadow:0 6px 0 #9fc07a,0 10px 18px rgba(0,0,0,.25);transition:transform .15s;display:flex;flex-direction:column}
 .room:hover{transform:translateY(-2px)}.room.sel{box-shadow:0 6px 0 #9fc07a,0 0 0 4px var(--coral)}
-.room.ceo{grid-column:1/-1;background:#fff;min-height:110px;box-shadow:0 6px 0 #c9d6cf,0 10px 18px rgba(0,0,0,.25)}
+.room.ceo{grid-column:1/-1;background:#fff;min-height:96px;box-shadow:0 6px 0 #c9d6cf,0 10px 18px rgba(0,0,0,.25)}
 .room.ceo.sel{box-shadow:0 6px 0 #c9d6cf,0 0 0 4px var(--coral)}
-.room b{display:block;font-size:19px;line-height:1.2}.room small{display:block;font-size:13px;color:#2e5a50;margin-top:2px}
-.desk{position:absolute;right:12px;bottom:12px;width:44px;height:26px;border-radius:6px;background:var(--dc,#00463c);opacity:.9}
-.desk::after{content:"";position:absolute;left:14px;top:-14px;width:16px;height:16px;border-radius:50%;background:var(--dc,#00463c);box-shadow:0 0 0 3px #fff}
-.st{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;background:rgba(0,70,60,.1);padding:3px 9px;border-radius:99px}
+.rh{display:flex;align-items:center;gap:12px}
+.av{flex:none;width:64px;height:64px;border-radius:50%;background:var(--ac,#cfe6b5);display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+.av svg{width:84%;height:84%}
+.av.sm{width:34px;height:34px}.av.md{width:48px;height:48px}.av.lg{width:84px;height:84px}
+.room b{display:block;font-size:20px;line-height:1.2}.room small{display:block;font-size:13px;color:#2e5a50;margin-top:2px}
+.teams{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.7);border-radius:99px;padding:2px 9px 2px 2px;font-size:13px;font-weight:700}
+.chip.w{outline:2px solid var(--coral)}
+.st{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:700;background:rgba(0,70,60,.1);padding:2px 9px;border-radius:99px;width:max-content}
 .st i{width:8px;height:8px;border-radius:50%;background:#7aa36a}.st.w i{background:var(--coral);animation:p 1s infinite}
 .badge{position:absolute;top:10px;right:10px;background:var(--coral);color:#fff;font-size:13px;font-weight:900;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;padding:0 7px}
-.add{background:transparent;color:var(--lime);border:2px dashed #3f8a78;box-shadow:none;display:grid;place-items:center;text-align:center;font-weight:700}
-.runner{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--coral);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform 1.3s cubic-bezier(.5,0,.3,1);pointer-events:none;z-index:5;display:none}
-.runner::after{content:"";position:absolute;left:6px;top:7px;width:12px;height:9px;background:#fff;border-radius:2px}
+.add{background:transparent;color:var(--lime);border:2px dashed #3f8a78;box-shadow:none;display:grid;place-items:center;text-align:center;font-weight:700;min-height:90px}
+.runner{position:absolute;left:0;top:0;width:44px;height:44px;transition:transform 1.3s cubic-bezier(.5,0,.3,1);pointer-events:none;z-index:5;display:none}
+.runner .av{width:44px;height:44px;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
 @keyframes p{50%{opacity:.3}}
 @media(prefers-reduced-motion:reduce){.runner{transition:none}.st.w i{animation:none}}
 .panel{max-width:1100px;margin:0 auto}
-h2{font-size:28px;line-height:1.1;margin:0 0 4px;font-weight:900}
-.lead{color:var(--mute);margin:0 0 18px}
+h2{font-size:28px;line-height:1.1;margin:0;font-weight:900}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.lead{color:var(--mute);margin:4px 0 0}
 .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 h3{font-size:17px;margin:0 0 10px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:24px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+.tcard b{display:block}.tcard p{margin:2px 0 8px;font-size:14px;color:var(--mute)}
+.tcard .row{margin-top:0}
 textarea,input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
 textarea{min-height:96px;resize:vertical}
 label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .list{display:grid;gap:8px}
-.rep{all:unset;display:block;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rep{all:unset;display:flex;gap:10px;align-items:center;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .rep:focus-visible{outline:3px solid var(--coral)}
 .rep .m{font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
 .rep b{display:block;font-size:16px;margin-top:2px}.rep.new{border-left:5px solid var(--coral)}
@@ -64,8 +74,11 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 .dec{background:#fff4e0;color:#5b3a00;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px}
 .empty{color:var(--mute);font-size:15px;padding:8px 0}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.pick button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:12px;padding:4px;border-radius:10px;border:2px solid transparent}
+.pick button.on{border-color:var(--coral)}.pick button:focus-visible{outline:3px solid var(--coral)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:20}
-.modal.on{display:grid}.modal .box{width:min(520px,100%);background:var(--bg);max-height:90vh;overflow:auto}
+.modal.on{display:grid}.modal .box{width:min(560px,100%);background:var(--bg);max-height:90vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -73,31 +86,66 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 <section class="band top"><div class="wrap">
   <div class="hd">
     <div><h1><button id="coName" title="회사 이름 바꾸기"></button></h1><p class="sub" id="sub"></p></div>
-    <button class="btn" id="morning">전 부서 아침 보고 받기</button>
+    <button class="btn" id="morning">모든 부 아침 보고 받기</button>
   </div>
   <div class="floor" id="floor"><div class="rooms" id="rooms"></div><div class="runner" id="runner"></div></div>
 </div></section>
 <section class="band"><div class="panel" id="panel"></div></section>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 </div>
-<script type="application/json" id="state">{"company":"세진 컴퍼니","depts":[{"id":"health","name":"건강부서","lead":"한결 팀장","role":"대표의 운동, 수면, 식단, 컨디션 관리 계획을 세우고 점검한다","color":"#2f8f5b"},{"id":"collab","name":"협업부서","lead":"다온 팀장","role":"일정 관리, 사람들과의 연락·협업, 회의와 행사 준비를 돕는다","color":"#c2572f"},{"id":"ai","name":"AI부서","lead":"루카 팀장","role":"AI 도구 활용법, 자동화 아이디어, AI로 콘텐츠와 앱을 만드는 방법을 제안한다","color":"#3b5bd6"}],"reports":[]}</script>
+<script type="application/json" id="state">{"company":"세진 컴퍼니","units":[
+{"id":"health","parent":null,"name":"건강부","animal":"bear","lead":"곰곰 부장","role":"대표의 몸과 마음, 보장을 챙기는 부. 신체팀·정신팀·보험팀을 총괄한다","color":"#2f8f5b"},
+{"id":"body","parent":"health","name":"신체팀","animal":"tiger","lead":"호돌 팀장","role":"운동, 수면, 식단, 체력 관리 계획을 세우고 점검한다"},
+{"id":"mind","parent":"health","name":"정신팀","animal":"owl","lead":"부엉 팀장","role":"스트레스, 휴식, 감정 관리 등 마음 건강을 돌본다"},
+{"id":"insure","parent":"health","name":"보험팀","animal":"turtle","lead":"거북 팀장","role":"보험, 연금 등 건강과 노후 보장을 점검하고 정리한다"},
+{"id":"collab","parent":null,"name":"협업부","animal":"penguin","lead":"펭펭 부장","role":"일정, 사람들과의 연락, 함께하는 활동을 총괄한다. 진사랑팀·드론팀을 이끈다","color":"#c2572f"},
+{"id":"jinsarang","parent":"collab","name":"진사랑팀","animal":"dog","lead":"멍멍 팀장","role":"진사랑 봉사단 활동, 봉사 일정, 행사 준비를 돕는다"},
+{"id":"drone","parent":"collab","name":"드론팀","animal":"eagle","lead":"수리 팀장","role":"드론 자격 활용, 비행 계획, 드론 관련 일거리와 협업 기회를 찾는다"},
+{"id":"ai","parent":null,"name":"AI부","animal":"fox","lead":"여울 부장","role":"AI 도구 활용법, 자동화, AI로 콘텐츠와 앱을 만드는 방법을 제안한다. 드라마팀을 이끈다","color":"#3b5bd6"},
+{"id":"drama","parent":"ai","name":"드라마팀","animal":"cat","lead":"냥이 팀장","role":"AI 숏폼 드라마의 기획, 대본, 제작 일정과 업로드 계획을 맡는다"},
+{"id":"aigen","parent":"ai","name":"SK아이젠팀","animal":"panda","lead":"판판 팀장","role":"SK AIGEN(아이젠) 지원 과정과 다음 전형인 AICA 준비를 돕는다"}
+],"reports":[]}</script>
 <script id="main">
 {
 const STATE_EL=document.getElementById('state');
-let S;try{S=JSON.parse(STATE_EL.textContent)}catch(e){S={company:'나의 회사',depts:[],reports:[]}}
+let S;try{S=JSON.parse(STATE_EL.textContent)}catch(e){S={company:'나의 회사',units:[],reports:[]}}
 const SHELL=document.getElementById('app').outerHTML;
 const MAIN=document.getElementById('main').outerHTML;
 const HEAD=[...document.head.querySelectorAll('meta[charset],meta[name=viewport],title,link[data-own],style[data-own]')].map(e=>e.outerHTML).join('\n');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sel='ceo',openRep=null,busy={},art=null,sample=null,saveT=null;
-const now=()=>{const d=new Date();return d.toISOString()};
+
+/* 동물 얼굴 그림 (viewBox 0 0 100 100) */
+const E=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#1d1d1b"/><circle cx="'+(x+1.6)+'" cy="'+(y-1.8)+'" r="1.6" fill="#fff"/>';
+const ANIMALS={
+ bear:{ko:'곰',bg:'#f1dcc0',svg:'<circle cx="24" cy="24" r="14" fill="#8a5a36"/><circle cx="76" cy="24" r="14" fill="#8a5a36"/><circle cx="24" cy="24" r="7" fill="#c98f5e"/><circle cx="76" cy="24" r="7" fill="#c98f5e"/><circle cx="50" cy="54" r="38" fill="#9b6a40"/><ellipse cx="50" cy="68" rx="18" ry="14" fill="#e4c39a"/>'+E(36,48)+E(64,48)+'<ellipse cx="50" cy="61" rx="6" ry="4.5" fill="#2b1d14"/><path d="M44 72q6 5 12 0" stroke="#2b1d14" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+ tiger:{ko:'호랑이',bg:'#ffe2b8',svg:'<path d="M14 30 22 8 40 22Z" fill="#f08a24"/><path d="M86 30 78 8 60 22Z" fill="#f08a24"/><circle cx="50" cy="54" r="38" fill="#f5952c"/><path d="M50 16v12M40 18l3 10M60 18l-3 10M13 50h12M15 62h11M87 50H75M85 62H74" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="20" ry="15" fill="#fff4e6"/>'+E(36,48)+E(64,48)+'<path d="M44 60h12l-6 6Z" fill="#e86a7a"/><path d="M50 66v5M44 74q6 4 12 0" stroke="#2b1d14" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+ owl:{ko:'부엉이',bg:'#e6dcf5',svg:'<path d="M18 30 22 6 40 22Z" fill="#6b4a33"/><path d="M82 30 78 6 60 22Z" fill="#6b4a33"/><ellipse cx="50" cy="56" rx="38" ry="38" fill="#7d573c"/><circle cx="34" cy="48" r="16" fill="#fff6e2"/><circle cx="66" cy="48" r="16" fill="#fff6e2"/><circle cx="34" cy="48" r="8" fill="#1d1d1b"/><circle cx="66" cy="48" r="8" fill="#1d1d1b"/><circle cx="37" cy="45" r="2.6" fill="#fff"/><circle cx="69" cy="45" r="2.6" fill="#fff"/><path d="M44 60h12l-6 10Z" fill="#f2a33a"/><path d="M30 78q20 10 40 0" stroke="#5a3d29" stroke-width="3" fill="none"/>'},
+ turtle:{ko:'거북이',bg:'#d6f0d8',svg:'<ellipse cx="50" cy="72" rx="40" ry="22" fill="#3f7d3a"/><path d="M22 72h56M36 56l-6 30M64 56l6 30" stroke="#2c5a28" stroke-width="3"/><circle cx="50" cy="40" r="28" fill="#8cc77a"/>'+E(40,36)+E(60,36)+'<path d="M42 50q8 6 16 0" stroke="#2b3d1f" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="46" r="4" fill="#f4a6a6" opacity=".7"/><circle cx="68" cy="46" r="4" fill="#f4a6a6" opacity=".7"/>'},
+ penguin:{ko:'펭귄',bg:'#d8e8f7',svg:'<circle cx="50" cy="52" r="40" fill="#22303a"/><path d="M50 26c-22 0-30 14-30 30 0 18 14 30 30 30s30-12 30-30c0-16-8-30-30-30Z" fill="#fff"/><path d="M50 22c-6 6-10 6-14 4 4 10 24 10 28 0-4 2-8 2-14-4Z" fill="#22303a"/>'+E(38,50)+E(62,50)+'<path d="M42 60h16l-8 8Z" fill="#f59b23"/><circle cx="30" cy="62" r="4" fill="#f4a6a6" opacity=".8"/><circle cx="70" cy="62" r="4" fill="#f4a6a6" opacity=".8"/>'},
+ dog:{ko:'강아지',bg:'#fbe3cf',svg:'<circle cx="50" cy="52" r="34" fill="#e8b27a"/><path d="M18 26c-10 8-10 34 2 40 8 2 10-30 6-40Z" fill="#9c6438"/><path d="M82 26c10 8 10 34-2 40-8 2-10-30-6-40Z" fill="#9c6438"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#fff1df"/>'+E(37,48)+E(63,48)+'<ellipse cx="50" cy="60" rx="6.5" ry="5" fill="#2b1d14"/><path d="M50 65v4M43 71q7 5 14 0" stroke="#2b1d14" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M47 74q3 8 6 0" fill="#e86a7a"/>'},
+ eagle:{ko:'독수리',bg:'#dfe9f2',svg:'<path d="M14 92c0-22 14-30 36-30s36 8 36 30Z" fill="#6b4226"/><circle cx="50" cy="44" r="32" fill="#fff"/><path d="M22 40q28-14 56 0" stroke="#d9d9d9" stroke-width="3" fill="none"/><path d="M26 34l20 8M74 34l-20 8" stroke="#2b1d14" stroke-width="3.5" stroke-linecap="round"/>'+E(38,46)+E(62,46)+'<path d="M42 54h16c0 10-6 18-12 18 4-4 4-8 2-10Z" fill="#f2b51f"/>'},
+ fox:{ko:'여우',bg:'#ffe0cc',svg:'<path d="M12 18 34 34 20 52Z" fill="#e8662a"/><path d="M88 18 66 34 80 52Z" fill="#e8662a"/><path d="M18 26 28 36 22 44Z" fill="#3a2418"/><path d="M82 26 72 36 78 44Z" fill="#3a2418"/><path d="M14 40c4-12 20-16 36-16s32 4 36 16c-4 26-18 46-36 50-18-4-32-24-36-50Z" fill="#f2782f"/><path d="M14 46c10 6 22 10 28 24l8 20c-18-4-32-22-36-44ZM86 46c-10 6-22 10-28 24l-8 20c18-4 32-22 36-44Z" fill="#fff4ea"/>'+E(37,50)+E(63,50)+'<ellipse cx="50" cy="78" rx="5" ry="4" fill="#2b1d14"/>'},
+ cat:{ko:'고양이',bg:'#ececec',svg:'<path d="M14 40 18 8 42 26Z" fill="#8f949b"/><path d="M86 40 82 8 58 26Z" fill="#8f949b"/><path d="M20 30 21 16 33 26Z" fill="#f3b3bf"/><path d="M80 30 79 16 67 26Z" fill="#f3b3bf"/><circle cx="50" cy="56" r="36" fill="#a3a8af"/><path d="M50 22v10M42 24l2 8M58 24l-2 8" stroke="#787d84" stroke-width="3.5" stroke-linecap="round"/>'+E(37,52)+E(63,52)+'<path d="M46 62h8l-4 4Z" fill="#e86a7a"/><path d="M50 66q-4 6-9 3M50 66q4 6 9 3M30 64H12M30 70l-17 4M70 64h18M70 70l17 4" stroke="#3a3a3a" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ rabbit:{ko:'토끼',bg:'#fde4ec',svg:'<ellipse cx="34" cy="22" rx="9" ry="22" fill="#f4f1ee"/><ellipse cx="66" cy="22" rx="9" ry="22" fill="#f4f1ee"/><ellipse cx="34" cy="22" rx="4" ry="15" fill="#f3b3bf"/><ellipse cx="66" cy="22" rx="4" ry="15" fill="#f3b3bf"/><circle cx="50" cy="60" r="32" fill="#f4f1ee"/>'+E(38,56)+E(62,56)+'<path d="M46 66h8l-4 4Z" fill="#e86a7a"/><path d="M50 70q-4 5-8 2M50 70q4 5 8 2" stroke="#3a3a3a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="68" r="4" fill="#f4a6a6" opacity=".8"/><circle cx="70" cy="68" r="4" fill="#f4a6a6" opacity=".8"/>'},
+ panda:{ko:'판다',bg:'#e3efe0',svg:'<circle cx="22" cy="24" r="13" fill="#1d1d1b"/><circle cx="78" cy="24" r="13" fill="#1d1d1b"/><circle cx="50" cy="54" r="38" fill="#fff"/><ellipse cx="35" cy="50" rx="10" ry="13" fill="#1d1d1b" transform="rotate(25 35 50)"/><ellipse cx="65" cy="50" rx="10" ry="13" fill="#1d1d1b" transform="rotate(-25 65 50)"/><circle cx="36" cy="49" r="4" fill="#fff"/><circle cx="64" cy="49" r="4" fill="#fff"/><ellipse cx="50" cy="64" rx="6" ry="4.5" fill="#1d1d1b"/><path d="M44 72q6 5 12 0" stroke="#1d1d1b" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+ lion:{ko:'사자',bg:'#fff0c2',svg:'<circle cx="50" cy="52" r="44" fill="#c9771f"/><circle cx="50" cy="54" r="30" fill="#f2b84b"/><circle cx="28" cy="30" r="8" fill="#f2b84b"/><circle cx="72" cy="30" r="8" fill="#f2b84b"/>'+E(40,50)+E(60,50)+'<ellipse cx="50" cy="62" rx="6" ry="4.5" fill="#5a3416"/><path d="M44 70q6 5 12 0" stroke="#5a3416" stroke-width="2.5" fill="none" stroke-linecap="round"/>'}
+};
+const av=(k,cls)=>{const a=ANIMALS[k]||ANIMALS.bear;return '<span class="av'+(cls?' '+cls:'')+'" style="--ac:'+a.bg+'"><svg viewBox="0 0 100 100" aria-hidden="true">'+a.svg+'</svg></span>'};
+
+let sel='ceo',openRep=null,busy={},art=null,sample=null,saveT=null,target=null;
+const now=()=>new Date().toISOString();
 const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const dept=id=>S.depts.find(d=>d.id===id);
-const unread=id=>S.reports.filter(r=>r.status==='new'&&(!id||r.dept===id)).length;
+const unit=id=>S.units.find(u=>u.id===id);
+const depts=()=>S.units.filter(u=>!u.parent);
+const teams=id=>S.units.filter(u=>u.parent===id);
+const deptOf=u=>u&&u.parent?unit(u.parent):u;
+const fam=id=>[id,...teams(id).map(t=>t.id)];
+const unread=ids=>S.reports.filter(r=>r.status==='new'&&(!ids||ids.includes(r.unit))).length;
+const full=u=>{const d=deptOf(u);return u.parent&&d?d.name+' '+u.name:u.name};
 
 function save(){
-  try{localStorage.setItem('office-state',JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem('office-state-v2',JSON.stringify(S))}catch(e){}
   clearTimeout(saveT);saveT=setTimeout(async()=>{
     if(!art)return;
     const json=JSON.stringify(S).replace(/</g,'\\u003c');
@@ -109,54 +157,63 @@ function save(){
 function renderTop(){
   $('coName').textContent=S.company;
   const n=unread();
-  $('sub').textContent='대표 박세진 · 부서 '+S.depts.length+'곳 · 결재 대기 '+n+'건';
-  const ceo='<button class="room ceo'+(sel==='ceo'?' sel':'')+'" data-r="ceo" id="room-ceo"><b>대표실</b><small>모든 부서의 보고가 여기 결재함으로 모입니다</small>'+(n?'<span class="badge">'+n+'</span>':'')+'<span class="desk" style="--dc:#ff6f59"></span></button>';
-  const rs=S.depts.map(d=>{const w=busy[d.id];const u=unread(d.id);
-    return '<button class="room'+(sel===d.id?' sel':'')+'" data-r="'+esc(d.id)+'" id="room-'+esc(d.id)+'"><b>'+esc(d.name)+'</b><small>'+esc(d.lead)+'</small><span class="st'+(w?' w':'')+'"><i></i>'+(w?'업무 중…':(u?'보고 완료':'대기 중'))+'</span><span class="desk" style="--dc:'+esc(d.color)+'"></span></button>'}).join('');
-  $('rooms').innerHTML=ceo+rs+'<button class="room add" data-r="__add">+ 부서 추가</button>';
+  $('sub').textContent='대표 박세진 · '+depts().length+'개 부 · 팀 '+S.units.filter(u=>u.parent).length+'개 · 결재 대기 '+n+'건';
+  const ceo='<button class="room ceo'+(sel==='ceo'?' sel':'')+'" data-r="ceo" id="room-ceo"><b>대표실</b><small>모든 부와 팀의 보고가 여기 결재함으로 모입니다</small>'+(n?'<span class="badge">'+n+'</span>':'')+'</button>';
+  const rs=depts().map(d=>{const ids=fam(d.id);const w=ids.some(i=>busy[i]);const u=unread(ids);
+    return '<button class="room'+(sel===d.id?' sel':'')+'" data-r="'+esc(d.id)+'" id="room-'+esc(d.id)+'" style="background:color-mix(in srgb,'+esc(d.color||'#00463c')+' 14%,#e6f5c8)">'+(u?'<span class="badge">'+u+'</span>':'')+'<span class="rh">'+av(d.animal)+'<span><b>'+esc(d.name)+'</b><small>'+esc(d.lead)+'</small><span class="st'+(w?' w':'')+'"><i></i>'+(w?'업무 중…':(u?'보고 완료':'대기 중'))+'</span></span></span><span class="teams">'+teams(d.id).map(t=>'<span class="chip'+(busy[t.id]?' w':'')+'">'+av(t.animal,'sm')+esc(t.name)+'</span>').join('')+'</span></button>'}).join('');
+  $('rooms').innerHTML=ceo+rs+'<button class="room add" data-r="__add">+ 부 추가</button>';
 }
 
-function repItem(r){const d=dept(r.dept);
+function repItem(r){const u=unit(r.unit);
   const tag=r.status==='new'?'<span class="tag nw">새 보고</span>':r.status==='approved'?'<span class="tag ok">승인</span>':r.status==='rejected'?'<span class="tag no">반려</span>':'<span class="tag">확인</span>';
-  return '<button class="rep'+(r.status==='new'?' new':'')+'" data-open="'+esc(r.id)+'"><span class="m"><span>'+esc(d?d.name:'(삭제된 부서)')+'</span><span>'+fmt(r.time)+'</span>'+tag+'</span><b>'+esc(r.title)+'</b></button>'}
+  return '<button class="rep'+(r.status==='new'?' new':'')+'" data-open="'+esc(r.id)+'">'+av(u?u.animal:'bear','sm')+'<span><span class="m"><span>'+esc(u?full(u)+' · '+u.lead:'(없어진 팀)')+'</span><span>'+fmt(r.time)+'</span>'+tag+'</span><b>'+esc(r.title)+'</b></span></button>'}
 
-function deptOptions(cur){return S.depts.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===cur?' selected':'')+'>'+esc(d.name)+'</option>').join('')}
+function targetOptions(ids,cur){return ids.map(id=>{const u=unit(id);return '<option value="'+esc(id)+'"'+(id===cur?' selected':'')+'>'+esc(full(u)+' — '+u.lead)+'</option>'}).join('')}
+function orderForm(ids,cur){return '<div class="box" id="orderBox"><h3>업무 지시</h3><label for="tUnit">받는 사람</label><select id="tUnit">'+targetOptions(ids,cur)+'</select><label for="tTask">지시 내용</label><textarea id="tTask" placeholder="예: 이번 주 운동 계획 짜서 보고해"></textarea><div class="row"><button class="btn c" id="send">지시 보내기</button></div>'+aiNote()+'</div>'}
 
 function renderPanel(){
   const p=$('panel');
   if(sel==='ceo'){
     const reps=[...S.reports].sort((a,b)=>b.time.localeCompare(a.time));
-    p.innerHTML='<h2>대표실</h2><p class="lead">부서에 업무를 지시하면 팀장이 일을 마치고 직접 찾아와 보고합니다.</p><div class="grid"><div><h3>결재함</h3><div class="list">'+(reps.length?reps.map(repItem).join(''):'<p class="empty">아직 들어온 보고가 없습니다. 오른쪽에서 업무를 지시하거나, 위의 “전 부서 아침 보고 받기”를 눌러 보세요.</p>')+'</div></div><div class="box"><h3>업무 지시</h3><label for="tDept">담당 부서</label><select id="tDept">'+deptOptions(S.depts[0]&&S.depts[0].id)+'</select><label for="tTask">지시 내용</label><textarea id="tTask" placeholder="예: 이번 주 운동 계획 짜서 보고해"></textarea><div class="row"><button class="btn c" id="send">지시 보내기</button></div>'+aiNote()+'</div></div>';
+    const all=depts().flatMap(d=>fam(d.id));
+    p.innerHTML='<div class="ph"><div><h2>대표실</h2><p class="lead">부장이나 팀장에게 일을 시키면, 일을 마친 동물 직원이 직접 대표실로 와서 보고합니다.</p></div></div><div class="grid"><div><h3>결재함</h3><div class="list">'+(reps.length?reps.map(repItem).join(''):'<p class="empty">아직 들어온 보고가 없습니다. 오른쪽에서 업무를 지시하거나, 위의 “모든 부 아침 보고 받기”를 눌러 보세요.</p>')+'</div></div>'+orderForm(all,target||all[0])+'</div>';
   }else{
-    const d=dept(sel);if(!d){sel='ceo';return renderPanel()}
-    const reps=S.reports.filter(r=>r.dept===d.id).sort((a,b)=>b.time.localeCompare(a.time));
-    p.innerHTML='<h2>'+esc(d.name)+'</h2><p class="lead">'+esc(d.lead)+' · '+esc(d.role)+'</p><div class="grid"><div><h3>이 부서의 보고</h3><div class="list">'+(reps.length?reps.map(repItem).join(''):'<p class="empty">아직 보고가 없습니다.</p>')+'</div></div><div class="box"><h3>'+esc(d.lead)+'에게 지시</h3><label for="tTask">지시 내용</label><textarea id="tTask" placeholder="무엇을 알아보고 보고할까요?"></textarea><input type="hidden" id="tDept" value="'+esc(d.id)+'"><div class="row"><button class="btn c" id="send"'+(busy[d.id]?' disabled':'')+'>지시 보내기</button><button class="btn o" id="editD">부서 정보 수정</button></div>'+aiNote()+'</div></div>';
+    const d=unit(sel);if(!d){sel='ceo';return renderPanel()}
+    const ids=fam(d.id);
+    const reps=S.reports.filter(r=>ids.includes(r.unit)).sort((a,b)=>b.time.localeCompare(a.time));
+    const card=u=>'<div class="tcard">'+av(u.animal,'md')+'<div><b>'+esc(u.name)+' · '+esc(u.lead)+'</b><p>'+esc(u.role)+'</p><div class="row"><button class="btn s c" data-order="'+esc(u.id)+'"'+(busy[u.id]?' disabled':'')+'>'+(busy[u.id]?'업무 중…':'일 시키기')+'</button><button class="btn s o" data-edit="'+esc(u.id)+'">수정</button></div></div></div>';
+    p.innerHTML='<div class="ph">'+av(d.animal,'lg')+'<div><h2>'+esc(d.name)+'</h2><p class="lead">'+esc(d.lead)+' · '+esc(d.role)+'</p></div></div><h3>부장과 팀</h3><div class="tlist">'+card(d)+teams(d.id).map(card).join('')+'<button class="room add" style="color:var(--mute);border-color:var(--line)" data-addteam="'+esc(d.id)+'">+ 팀 추가</button></div><div class="grid"><div><h3>이 부의 보고</h3><div class="list">'+(reps.length?reps.map(repItem).join(''):'<p class="empty">아직 보고가 없습니다.</p>')+'</div></div>'+orderForm(ids,target&&ids.includes(target)?target:d.id)+'</div>';
   }
 }
-function aiNote(){return sample?'<p class="note">처음 지시할 때 Claude 사용 허락을 묻는 창이 뜰 수 있어요.</p>':'<p class="note">팀장 보고는 Claude 앱이나 claude.ai에서 이 페이지를 열었을 때 작동합니다.</p>'}
-
+function aiNote(){return sample?'<p class="note">처음 지시할 때 Claude 사용 허락을 묻는 창이 뜰 수 있어요.</p>':'<p class="note">동물 직원들의 보고는 Claude 앱이나 claude.ai에서 이 페이지를 열었을 때 작동합니다.</p>'}
 function render(){renderTop();renderPanel()}
 
 function showReport(id){
   const r=S.reports.find(x=>x.id===id);if(!r)return;
   if(r.status==='new'){r.status='read';save()}
-  const d=dept(r.dept);
-  $('mbox').innerHTML='<div class="detail"><p class="rep m" style="all:unset;font-size:13px;color:var(--mute)">'+esc(d?d.name+' · '+d.lead:'')+' · '+fmt(r.time)+'</p><h2 style="font-size:24px;margin-top:6px">'+esc(r.title)+'</h2><p style="color:var(--mute);font-size:14px;margin:4px 0 10px">지시: '+esc(r.task)+'</p><p>'+esc(r.summary)+'</p><ul>'+(r.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(r.decision?'<div class="dec"><b>결정 필요:</b> '+esc(r.decision)+'</div>':'')+(r.note?'<p class="note">반려 사유: '+esc(r.note)+'</p>':'')+'<label for="rNote">대표 코멘트 (반려 시 재작업 지시로 전달)</label><textarea id="rNote" style="min-height:70px" placeholder="예: 더 구체적으로, 예산 포함해서"></textarea><div class="row"><button class="btn" style="background:var(--g);color:#fff" id="ok">승인</button><button class="btn c" id="no">반려 · 재보고 요청</button><button class="btn o" id="close">닫기</button></div></div>';
+  const u=unit(r.unit);
+  $('mbox').innerHTML='<div class="detail"><div class="ph" style="margin-bottom:8px">'+av(u?u.animal:'bear','md')+'<div><p style="margin:0;font-size:13px;color:var(--mute)">'+esc(u?full(u)+' · '+u.lead:'')+' · '+fmt(r.time)+'</p><h2 style="font-size:22px;margin-top:2px">'+esc(r.title)+'</h2></div></div><p style="color:var(--mute);font-size:14px;margin:4px 0 10px">지시: '+esc(r.task)+'</p><p>'+esc(r.summary)+'</p><ul>'+(r.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>'+(r.decision?'<div class="dec"><b>결정 필요:</b> '+esc(r.decision)+'</div>':'')+(r.note?'<p class="note">대표 코멘트: '+esc(r.note)+'</p>':'')+'<label for="rNote">대표 코멘트 (반려하면 재작업 지시로 전달돼요)</label><textarea id="rNote" style="min-height:70px" placeholder="예: 더 구체적으로, 예산 포함해서"></textarea><div class="row"><button class="btn" style="background:var(--g);color:#fff" id="ok">승인</button><button class="btn c" id="no">반려 · 다시 보고</button><button class="btn o" id="close">닫기</button></div></div>';
   openRep=id;$('modal').classList.add('on');render();
 }
 function closeModal(){$('modal').classList.remove('on');openRep=null}
 
-function deptForm(d){
-  $('mbox').innerHTML='<h2 style="font-size:24px">'+(d?'부서 정보 수정':'새 부서 만들기')+'</h2><label for="fN">부서 이름</label><input id="fN" value="'+esc(d?d.name:'')+'" placeholder="예: 재무부서"><label for="fL">팀장 이름</label><input id="fL" value="'+esc(d?d.lead:'')+'" placeholder="예: 서연 팀장"><label for="fR">하는 일</label><textarea id="fR" placeholder="예: 지출 관리와 저축 계획을 세운다">'+esc(d?d.role:'')+'</textarea><label for="fC">책상 색</label><input id="fC" type="color" value="'+esc(d?d.color:'#7a4fd1')+'" style="height:44px;padding:4px"><div class="row"><button class="btn c" id="fSave">저장</button>'+(d?'<button class="btn o" id="fDel">부서 없애기</button>':'')+'<button class="btn o" id="close">닫기</button></div>';
-  $('mbox').dataset.edit=d?d.id:'';$('modal').classList.add('on');
+let pickA='rabbit';
+function unitForm(u,parent){
+  const isDept=u?!u.parent:!parent;
+  pickA=u?u.animal:(isDept?'lion':'rabbit');
+  const kind=isDept?'부':'팀';
+  $('mbox').innerHTML='<h2 style="font-size:24px">'+(u?kind+' 정보 수정':'새 '+kind+' 만들기')+'</h2><label for="fN">'+kind+' 이름</label><input id="fN" value="'+esc(u?u.name:'')+'" placeholder="예: '+(isDept?'재무부':'저축팀')+'"><label>동물</label><div class="pick" id="pick">'+Object.keys(ANIMALS).map(k=>'<button type="button" data-a="'+k+'" class="'+(k===pickA?'on':'')+'">'+av(k,'md')+ANIMALS[k].ko+'</button>').join('')+'</div><label for="fL">'+(isDept?'부장':'팀장')+' 이름</label><input id="fL" value="'+esc(u?u.lead:'')+'" placeholder="비워두면 동물 이름으로 지어요"><label for="fR">하는 일</label><textarea id="fR" placeholder="예: 지출 관리와 저축 계획을 세운다">'+esc(u?u.role:'')+'</textarea>'+(isDept?'<label for="fC">방 색</label><input id="fC" type="color" value="'+esc(u&&u.color?u.color:'#7a4fd1')+'" style="height:44px;padding:4px">':'')+'<div class="row"><button class="btn c" id="fSave">저장</button>'+(u?'<button class="btn o" id="fDel">'+kind+' 없애기</button>':'')+'<button class="btn o" id="close">닫기</button></div>';
+  $('mbox').dataset.edit=u?u.id:'';$('mbox').dataset.parent=parent||'';$('mbox').dataset.dept=isDept?'1':'';
+  $('modal').classList.add('on');
 }
 
-function walk(from){
+function walk(from,animal){
   return new Promise(res=>{
     const fl=$('floor'),a=$('room-'+from),b=$('room-ceo'),rn=$('runner');
     if(!a||!b){res();return}
+    rn.innerHTML=av(animal);
     const f=fl.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
-    const p1=[ra.left-f.left+ra.width/2-15,ra.top-f.top+ra.height/2-15],p2=[rb.left-f.left+rb.width/2-15,rb.top-f.top+rb.height/2-15];
+    const p1=[ra.left-f.left+ra.width/2-22,ra.top-f.top+ra.height/2-22],p2=[rb.left-f.left+rb.width/2-22,rb.top-f.top+rb.height/2-22];
     rn.style.transition='none';rn.style.display='block';rn.style.transform='translate('+p1[0]+'px,'+p1[1]+'px)';
     rn.offsetWidth;rn.style.transition='';rn.style.transform='translate('+p2[0]+'px,'+p2[1]+'px)';
     setTimeout(()=>{rn.style.display='none';res()},1400);
@@ -165,25 +222,28 @@ function walk(from){
 
 function parseJSON(t){const m=String(t).match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
 
-async function work(deptId,task,prev){
-  const d=dept(deptId);if(!d||busy[deptId])return;
-  if(!sample){alert2('팀장 보고는 Claude 앱이나 claude.ai에서 이 페이지를 열었을 때 작동합니다.');return}
-  busy[deptId]=true;render();
-  const history=S.reports.filter(r=>r.dept===deptId).slice(-3).map(r=>'- '+r.title+': '+r.summary).join('\n')||'(없음)';
+async function work(uid,task,prev){
+  const u=unit(uid);if(!u||busy[uid])return;
+  if(!sample){alert2('동물 직원들의 보고는 Claude 앱이나 claude.ai에서 이 페이지를 열었을 때 작동합니다.');return}
+  busy[uid]=true;render();
+  const d=deptOf(u);
+  const history=S.reports.filter(r=>r.unit===uid).slice(-3).map(r=>'- '+r.title+': '+r.summary).join('\n')||'(없음)';
   const today=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
-  const prompt='당신은 가상 회사 "'+S.company+'"의 '+d.name+' '+d.lead+'입니다.\n부서가 하는 일: '+d.role+'\n당신은 대표 박세진에게 업무 보고를 합니다. 오늘은 '+today+'입니다.\n\n대표의 지시: '+task+'\n'+(prev?'\n이전 보고가 반려되었습니다. 이전 보고: '+prev.title+' — '+prev.summary+'\n반려 사유: '+(prev.note||'더 나은 보고 요청')+'\n이 사유를 반영해 다시 보고하세요.\n':'')+'\n이 부서의 최근 보고(맥락):\n'+history+'\n\n규칙: 존댓말로, 대표가 바로 실행할 수 있게 구체적으로. 실시간 뉴스·가격·통계처럼 확인할 수 없는 사실은 지어내지 말고, 필요하면 "확인 필요"라고 쓰세요.\n다른 말 없이 JSON 한 개만 출력:\n{"title":"보고 제목(25자 이내)","summary":"핵심 요약 2문장","items":["실행 항목이나 내용 3~6개"],"decision":"대표가 결정해야 할 것 한 문장, 없으면 빈 문자열"}';
+  const who=u.parent?d.name+' '+u.name+'의 팀장 '+u.lead+'('+ANIMALS[u.animal].ko+')':u.name+'의 부장 '+u.lead+'('+ANIMALS[u.animal].ko+')';
+  const tl=!u.parent&&teams(u.id).length?'\n이 부의 팀: '+teams(u.id).map(t=>t.name+'('+t.role+')').join(', ')+'\n부장으로서 팀들의 분야를 아울러 보고하세요.':'';
+  const prompt='당신은 가상 회사 "'+S.company+'"의 '+who+'입니다.\n하는 일: '+u.role+tl+'\n당신은 대표 박세진에게 업무 보고를 합니다. 오늘은 '+today+'입니다.\n\n대표의 지시: '+task+'\n'+(prev?'\n이전 보고가 반려되었습니다. 이전 보고: '+prev.title+' — '+prev.summary+'\n대표 코멘트: '+(prev.note||'더 나은 보고 요청')+'\n이 코멘트를 반영해 다시 보고하세요.\n':'')+'\n이 팀의 최근 보고(맥락):\n'+history+'\n\n규칙: 존댓말로, 대표가 바로 실행할 수 있게 구체적으로. 실시간 뉴스·가격·통계·제도 세부 내용처럼 확인할 수 없는 사실은 지어내지 말고, 필요하면 "확인 필요"라고 쓰세요.\n다른 말 없이 JSON 한 개만 출력:\n{"title":"보고 제목(25자 이내)","summary":"핵심 요약 2문장","items":["실행 항목이나 내용 3~6개"],"decision":"대표가 결정해야 할 것 한 문장, 없으면 빈 문자열"}';
   let out=null;
   try{
     if(typeof sample.json==='function'){out=await sample.json(prompt)}
     else{const r=await sample(prompt);out=parseJSON(r.text)}
     if(typeof out==='string')out=parseJSON(out);
   }catch(e){
-    busy[deptId]=false;render();
+    busy[uid]=false;render();
     alert2(e&&e.code==='rate_limited'?'잠시 후 다시 지시해 주세요. (요청이 너무 많아요)':e&&e.code==='not_granted'?'Claude 사용이 허락되지 않아 보고를 만들 수 없어요.':'보고를 만드는 중 문제가 생겼어요. 다시 시도해 주세요.');return;
   }
-  busy[deptId]=false;renderTop();
-  await walk(deptId);
-  S.reports.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dept:deptId,task:task,title:String(out.title||'업무 보고'),summary:String(out.summary||''),items:Array.isArray(out.items)?out.items.map(String).slice(0,8):[],decision:String(out.decision||''),time:now(),status:'new'});
+  busy[uid]=false;renderTop();
+  await walk(d?d.id:uid,u.animal);
+  S.reports.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),unit:uid,task:task,title:String(out.title||'업무 보고'),summary:String(out.summary||''),items:Array.isArray(out.items)?out.items.map(String).slice(0,8):[],decision:String(out.decision||''),time:now(),status:'new'});
   save();render();
 }
 
@@ -191,19 +251,26 @@ function alert2(msg){$('mbox').innerHTML='<p style="margin-top:0">'+esc(msg)+'</
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.r){if(t.dataset.r==='__add'){deptForm(null);return}sel=t.dataset.r;render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.dataset.r){if(t.dataset.r==='__add'){unitForm(null,null);return}sel=t.dataset.r;target=null;render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.dataset.open){showReport(t.dataset.open);return}
+  if(t.dataset.order){target=t.dataset.order;renderPanel();const b=$('orderBox');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});$('tTask').focus({preventScroll:true})}return}
+  if(t.dataset.edit){unitForm(unit(t.dataset.edit));return}
+  if(t.dataset.addteam){unitForm(null,t.dataset.addteam);return}
+  if(t.dataset.a){pickA=t.dataset.a;document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.a===pickA));return}
   switch(t.id){
-    case 'send':{const task=$('tTask').value.trim(),id=$('tDept').value;if(!task){$('tTask').focus();return}$('tTask').value='';work(id,task);break}
-    case 'morning':S.depts.forEach(d=>work(d.id,'오늘의 정기 아침 보고: 담당 분야에서 대표가 오늘 하면 좋을 일과 제안을 정리해 보고하라'));break;
+    case 'send':{const task=$('tTask').value.trim(),id=$('tUnit').value;if(!task){$('tTask').focus();return}$('tTask').value='';target=id;work(id,task);break}
+    case 'morning':depts().forEach(d=>work(d.id,'오늘의 정기 아침 보고: 부와 소속 팀들의 담당 분야에서 대표가 오늘 하면 좋을 일과 제안을 정리해 보고하라'));break;
     case 'close':closeModal();break;
     case 'ok':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='approved';const n=$('rNote').value.trim();if(n)r.note=n;save()}closeModal();render();break}
-    case 'no':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='rejected';r.note=$('rNote').value.trim();save();closeModal();render();work(r.dept,r.task,r)}break}
-    case 'editD':deptForm(dept(sel));break;
-    case 'fSave':{const n=$('fN').value.trim();if(!n){$('fN').focus();return}const id=$('mbox').dataset.edit;const v={name:n,lead:$('fL').value.trim()||'팀장',role:$('fR').value.trim()||n+' 업무 전반',color:$('fC').value};
-      if(id){Object.assign(dept(id),v)}else{const nid='d'+Date.now().toString(36);S.depts.push(Object.assign({id:nid},v));sel=nid}
+    case 'no':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='rejected';r.note=$('rNote').value.trim();save();closeModal();render();work(r.unit,r.task,r)}break}
+    case 'fSave':{const n=$('fN').value.trim();if(!n){$('fN').focus();return}
+      const mb=$('mbox').dataset,isDept=mb.dept==='1';
+      const base=ANIMALS[pickA].ko.slice(0,2);
+      const v={name:n,animal:pickA,lead:$('fL').value.trim()||(base+(isDept?' 부장':' 팀장')),role:$('fR').value.trim()||n+' 업무 전반'};
+      if(isDept)v.color=$('fC').value;
+      if(mb.edit){Object.assign(unit(mb.edit),v)}else{const nid='u'+Date.now().toString(36);S.units.push(Object.assign({id:nid,parent:mb.parent||null},v));if(isDept)sel=nid}
       save();closeModal();render();break}
-    case 'fDel':{const id=$('mbox').dataset.edit;S.depts=S.depts.filter(d=>d.id!==id);sel='ceo';save();closeModal();render();break}
+    case 'fDel':{const id=$('mbox').dataset.edit;const gone=fam(id);S.units=S.units.filter(u=>!gone.includes(u.id));if(gone.includes(sel))sel='ceo';save();closeModal();render();break}
     case 'coName':{$('mbox').innerHTML='<h2 style="font-size:24px">회사 이름</h2><input id="cN" value="'+esc(S.company)+'"><div class="row"><button class="btn c" id="cSave">저장</button><button class="btn o" id="close">닫기</button></div>';$('modal').classList.add('on');break}
     case 'cSave':{const v=$('cN').value.trim();if(v){S.company=v;save()}closeModal();render();break}
   }
@@ -215,7 +282,7 @@ render();
 (async()=>{
   try{art=await claude.use('artifact')}catch(e){}
   try{sample=await claude.use('sample')}catch(e){}
-  if(!art){try{const l=JSON.parse(localStorage.getItem('office-state'));if(l&&l.depts)S=l}catch(e){}}
+  if(!art){try{const l=JSON.parse(localStorage.getItem('office-state-v2'));if(l&&l.units)S=l}catch(e){}}
   render();
 })();
 }
