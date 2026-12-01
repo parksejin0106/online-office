@@ -108,6 +108,10 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
 .fbtn input{position:absolute;width:1px;height:1px;opacity:0}
 .fbtn:focus-within{outline:3px solid var(--coral)}
 .fs{font-size:13px;color:var(--mute)}
+.mic{display:none;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:10px 6px 0 0}
+.has-mic .mic{display:inline-flex}
+.mic i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.mic.on{border-color:var(--coral);color:var(--coral)}.mic.on i{background:var(--coral);animation:p 1s infinite}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:20}
 .modal.on{display:grid}.modal .box{width:min(560px,100%);background:var(--bg);max-height:90vh;overflow:auto}
 </style>
@@ -203,7 +207,7 @@ function repItem(r){const u=unit(r.unit);
   return '<button class="rep'+(r.status==='new'?' new':'')+'" data-open="'+esc(r.id)+'">'+av(u?u.animal:'bear','sm')+'<span><span class="m"><span>'+esc(u?full(u)+' · '+u.lead:'(없어진 팀)')+'</span><span>'+fmt(r.time)+'</span>'+tag+'</span><b>'+esc(r.title)+'</b></span></button>'}
 
 function targetOptions(ids,cur){return ids.map(id=>{const u=unit(id);return '<option value="'+esc(id)+'"'+(id===cur?' selected':'')+'>'+esc(full(u)+' — '+u.lead)+'</option>'}).join('')}
-function orderForm(ids,cur){return '<div class="box" id="orderBox"><h3>업무 지시</h3><label for="tUnit">받는 사람</label><select id="tUnit">'+targetOptions(ids,cur)+'</select><label for="tTask">지시 내용</label><textarea id="tTask" placeholder="예: 이번 주 운동 계획 짜서 보고해"></textarea><label class="fbtn">+ 파일 첨부<input type="file" id="tFiles" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json,.html,.docx,.xlsx,.xls"></label> <span class="fs">사진, 영상, 음성, PDF, 워드, 엑셀, 텍스트</span><div class="att" id="att-order">'+attChips('order')+'</div><div class="row"><button class="btn c" id="send">지시 보내기</button></div>'+aiNote()+'</div>'}
+function orderForm(ids,cur){return '<div class="box" id="orderBox"><h3>업무 지시</h3><label for="tUnit">받는 사람</label><select id="tUnit">'+targetOptions(ids,cur)+'</select><label for="tTask">지시 내용</label><textarea id="tTask" placeholder="예: 이번 주 운동 계획 짜서 보고해"></textarea><button type="button" class="mic" data-mic="tTask"><i></i>말로 하기</button><label class="fbtn">+ 파일 첨부<input type="file" id="tFiles" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json,.html,.docx,.xlsx,.xls"></label> <span class="fs">사진, 영상, 음성, PDF, 워드, 엑셀, 텍스트</span><div class="att" id="att-order">'+attChips('order')+'</div><div class="row"><button class="btn c" id="send">지시 보내기</button></div>'+aiNote()+'</div>'}
 
 function renderPanel(){
   const p=$('panel');
@@ -230,11 +234,27 @@ function talkOverview(){
 function showChat(uid){
   const u=unit(uid);if(!u)return;chatU=uid;
   const L=S.log.filter(x=>x.unit===uid);
-  $('mbox').innerHTML='<div class="ph" style="margin-bottom:0">'+av(u.animal,'md')+'<div style="flex:1"><h2 style="font-size:22px">'+esc(u.lead)+'</h2><p class="lead" style="margin:0;font-size:14px">'+esc(full(u))+'</p></div><button class="btn o s" id="close">닫기</button></div><div class="chat" id="chatList">'+(L.length?L.map(x=>{const k=KIND[x.kind];return '<div class="bub '+(x.from==='ceo'?'ceo':'lead')+'">'+(k?'<span class="k">'+k+'</span>':'')+esc(x.text||(x.kind==='ok'?'승인합니다.':''))+(x.kind==='report'&&x.rep?'<br><button data-open="'+esc(x.rep)+'">보고서 보기</button>':'')+'<span class="tt">'+fmt(x.time)+'</span></div>'}).join(''):'<p class="empty">아직 나눈 이야기가 없어요. 아래에 말을 걸어 보세요.</p>')+(typing[uid]?'<div class="typing">'+esc(u.lead)+'이(가) 답장을 쓰는 중…</div>':'')+'</div><div class="cin"><textarea id="cMsg" placeholder="'+esc(u.lead)+'에게 말하기"></textarea><span style="display:grid;gap:6px;flex:none"><button class="btn c" id="cSend"'+(typing[uid]?' disabled':'')+'>보내기</button><button class="btn o s" id="cMemo">자료로 기억</button></span></div><label class="fbtn" style="margin-top:8px">+ 파일 첨부<input type="file" id="cFiles" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json,.html,.docx,.xlsx,.xls"></label><div class="att" id="att-chat">'+attChips('chat')+'</div><p class="note" style="margin-top:6px"><b>보내기</b>는 대화만 해요. 다른 대화방 내용이나 꼭 알아야 할 정보는 붙여넣고 <b>자료로 기억</b>을 누르면, 이 직원이 앞으로 계속 기억해요.</p>';
+  $('mbox').innerHTML='<div class="ph" style="margin-bottom:0">'+av(u.animal,'md')+'<div style="flex:1"><h2 style="font-size:22px">'+esc(u.lead)+'</h2><p class="lead" style="margin:0;font-size:14px">'+esc(full(u))+'</p></div><button class="btn o s" id="close">닫기</button></div><div class="chat" id="chatList">'+(L.length?L.map(x=>{const k=KIND[x.kind];return '<div class="bub '+(x.from==='ceo'?'ceo':'lead')+'">'+(k?'<span class="k">'+k+'</span>':'')+esc(x.text||(x.kind==='ok'?'승인합니다.':''))+(x.kind==='report'&&x.rep?'<br><button data-open="'+esc(x.rep)+'">보고서 보기</button>':'')+'<span class="tt">'+fmt(x.time)+'</span></div>'}).join(''):'<p class="empty">아직 나눈 이야기가 없어요. 아래에 말을 걸어 보세요.</p>')+(typing[uid]?'<div class="typing">'+esc(u.lead)+'이(가) 답장을 쓰는 중…</div>':'')+'</div><div class="cin"><textarea id="cMsg" placeholder="'+esc(u.lead)+'에게 말하기"></textarea><span style="display:grid;gap:6px;flex:none"><button class="btn c" id="cSend"'+(typing[uid]?' disabled':'')+'>보내기</button><button class="btn o s" id="cMemo">자료로 기억</button></span></div><button type="button" class="mic" data-mic="cMsg"><i></i>말로 하기</button><label class="fbtn" style="margin-top:8px">+ 파일 첨부<input type="file" id="cFiles" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json,.html,.docx,.xlsx,.xls"></label><div class="att" id="att-chat">'+attChips('chat')+'</div><p class="note" style="margin-top:6px"><b>보내기</b>는 대화만 해요. 다른 대화방 내용이나 꼭 알아야 할 정보는 붙여넣고 <b>자료로 기억</b>을 누르면, 이 직원이 앞으로 계속 기억해요.</p>';
   $('modal').classList.add('on');
   const c=$('chatList');c.scrollTop=c.scrollHeight;
 }
 const refreshChat=()=>{if(chatU&&$('modal').classList.contains('on')&&$('chatList')){const d=$('cMsg')?$('cMsg').value:'';showChat(chatU);if(d)$('cMsg').value=d}};
+
+/* ---- 마이크(받아쓰기) ---- */
+let dict=null,micT=null,micBase='',micOn=false;
+function micUI(){document.querySelectorAll('.mic').forEach(b=>{const on=micOn&&b.dataset.mic===micT;b.classList.toggle('on',on);b.lastChild.textContent=on?'듣는 중… 누르면 멈춤':'말로 하기'})}
+function micStart(id){
+  const ta=$(id);if(!dict||!ta)return;
+  if(micOn){const same=micT===id;dict.stop().catch(()=>{});micOn=false;micUI();if(same)return}
+  micT=id;micBase=ta.value?ta.value.replace(/\s*$/,' '):'';
+  dict.start().then(()=>{}).catch(e=>{micOn=false;micUI();if(e&&e.code==='not_granted'){dict=null;document.body.classList.remove('has-mic');alert2('마이크 사용이 허락되지 않았어요. 글자로 입력해 주세요.')}});
+  micOn=true;micUI();
+}
+function micWire(){
+  dict.onPartial(({text})=>{const ta=$(micT);if(ta)ta.value=micBase+text});
+  dict.onFinal(({text})=>{const ta=$(micT);micBase=(micBase+text).replace(/\s*$/,' ');if(ta)ta.value=micBase});
+  dict.onState(({state})=>{micOn=state==='listening';micUI()});
+}
 
 /* ---- 첨부 파일 ---- */
 const ATT={order:[],chat:[]};
@@ -381,6 +401,7 @@ function alert2(msg){$('mbox').innerHTML='<p style="margin-top:0">'+esc(msg)+'</
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.r){if(t.dataset.r==='__add'){unitForm(null,null);return}sel=t.dataset.r;target=null;render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.dataset.mic){micStart(t.dataset.mic);return}
   if(t.dataset.rmatt){const [k,i]=t.dataset.rmatt.split(':');ATT[k].splice(+i,1);refreshAtt(k);return}
   if(t.dataset.open){showReport(t.dataset.open);return}
   if(t.dataset.chat){showChat(t.dataset.chat);return}
@@ -390,7 +411,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.addteam){unitForm(null,t.dataset.addteam);return}
   if(t.dataset.a){pickA=t.dataset.a;document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.a===pickA));return}
   switch(t.id){
-    case 'send':{const task=$('tTask').value.trim(),id=$('tUnit').value;if(!task){$('tTask').focus();return}if(ATT.order.some(f=>f.loading)){alert2('파일을 아직 읽는 중이에요. 잠시 후 다시 눌러 주세요.');return}$('tTask').value='';target=id;work(id,task,null,takeFiles('order'));break}
+    case 'send':{if(micOn){dict.stop().catch(()=>{});micOn=false}const task=$('tTask').value.trim(),id=$('tUnit').value;if(!task){$('tTask').focus();return}if(ATT.order.some(f=>f.loading)){alert2('파일을 아직 읽는 중이에요. 잠시 후 다시 눌러 주세요.');return}$('tTask').value='';target=id;work(id,task,null,takeFiles('order'));break}
     case 'morning':depts().forEach(d=>work(d.id,'오늘의 정기 아침 보고: 부와 소속 팀들의 담당 분야에서 대표가 오늘 하면 좋을 일과 제안을 정리해 보고하라'));break;
     case 'close':closeModal();break;
     case 'talkTab':sel='ceo';tab='talk';render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});break;
@@ -400,7 +421,7 @@ document.addEventListener('click',e=>{
       u.notes=((u.notes||'')+'\n\n['+tag+' 대표가 알려준 내용]\n'+m).trim();
       addLog(chatU,'ceo','memo',m.length>600?m.slice(0,600)+'…':m);addLog(chatU,'lead','chat','알겠습니다, 대표님. 자료에 기억해 두었어요. 앞으로 보고와 대화에 반영할게요.'+(skipped?' (사진·영상·음성은 자료로 기억할 수 없어서 뺐어요. 보내기나 업무 지시로 보여 주시거나, 내용을 글로 적어 주세요.)':''));
       save();refreshChat();break}
-    case 'cSend':{let m=$('cMsg').value.trim();if(ATT.chat.some(f=>f.loading))return;if(!m&&!ATT.chat.length){$('cMsg').focus();return}if(!m)m='첨부한 파일 확인해 주세요.';$('cMsg').value='';chat(chatU,m,takeFiles('chat'));break}
+    case 'cSend':{if(micOn){dict.stop().catch(()=>{});micOn=false}let m=$('cMsg').value.trim();if(ATT.chat.some(f=>f.loading))return;if(!m&&!ATT.chat.length){$('cMsg').focus();return}if(!m)m='첨부한 파일 확인해 주세요.';$('cMsg').value='';chat(chatU,m,takeFiles('chat'));break}
     case 'ok':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='approved';const n=$('rNote').value.trim();if(n)r.note=n;addLog(r.unit,'ceo','ok',n,r.id);save()}closeModal();render();break}
     case 'no':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='rejected';r.note=$('rNote').value.trim();addLog(r.unit,'ceo','no',r.note||'다시 보고해 주세요.',r.id);save();closeModal();render();work(r.unit,r.task,r)}break}
     case 'fSave':{const n=$('fN').value.trim();if(!n){$('fN').focus();return}
@@ -423,6 +444,7 @@ render();
 (async()=>{
   try{art=await claude.use('artifact')}catch(e){}
   try{sample=await claude.use('sample')}catch(e){}
+  try{dict=await claude.use('dictation');if(dict){micWire();document.body.classList.add('has-mic')}}catch(e){dict=null}
   if(!art){try{const l=JSON.parse(localStorage.getItem('office-state-v2'));if(l&&l.units)S=l}catch(e){}}
   render();
 })();
