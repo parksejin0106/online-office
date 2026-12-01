@@ -152,7 +152,7 @@ if(!Array.isArray(S.log)){S.log=[];[...S.reports].sort((a,b)=>a.time.localeCompa
   if(r.status==='approved'||r.status==='rejected')S.log.push({unit:r.unit,from:'ceo',kind:r.status==='approved'?'ok':'no',text:r.note||'',rep:r.id,time:r.time});
 })}
 const addLog=(unitId,from,kind,text,rep)=>{S.log.push({unit:unitId,from,kind,text:String(text||''),rep:rep||null,time:new Date().toISOString()});if(S.log.length>1500)S.log=S.log.slice(-1500)};
-const KIND={task:'업무 지시',report:'보고',ok:'승인',no:'반려',chat:''};
+const KIND={task:'업무 지시',report:'보고',ok:'승인',no:'반려',chat:'',memo:'자료로 기억'};
 const now=()=>new Date().toISOString();
 const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const unit=id=>S.units.find(u=>u.id===id);
@@ -220,7 +220,7 @@ function talkOverview(){
 function showChat(uid){
   const u=unit(uid);if(!u)return;chatU=uid;
   const L=S.log.filter(x=>x.unit===uid);
-  $('mbox').innerHTML='<div class="ph" style="margin-bottom:0">'+av(u.animal,'md')+'<div style="flex:1"><h2 style="font-size:22px">'+esc(u.lead)+'</h2><p class="lead" style="margin:0;font-size:14px">'+esc(full(u))+'</p></div><button class="btn o s" id="close">닫기</button></div><div class="chat" id="chatList">'+(L.length?L.map(x=>{const k=KIND[x.kind];return '<div class="bub '+(x.from==='ceo'?'ceo':'lead')+'">'+(k?'<span class="k">'+k+'</span>':'')+esc(x.text||(x.kind==='ok'?'승인합니다.':''))+(x.kind==='report'&&x.rep?'<br><button data-open="'+esc(x.rep)+'">보고서 보기</button>':'')+'<span class="tt">'+fmt(x.time)+'</span></div>'}).join(''):'<p class="empty">아직 나눈 이야기가 없어요. 아래에 말을 걸어 보세요.</p>')+(typing[uid]?'<div class="typing">'+esc(u.lead)+'이(가) 답장을 쓰는 중…</div>':'')+'</div><div class="cin"><textarea id="cMsg" placeholder="'+esc(u.lead)+'에게 말하기"></textarea><button class="btn c" id="cSend"'+(typing[uid]?' disabled':'')+'>보내기</button></div><p class="note" style="margin-top:6px">가볍게 묻고 답하는 대화예요. 정식 보고서가 필요하면 “업무 지시”로 보내세요.</p>';
+  $('mbox').innerHTML='<div class="ph" style="margin-bottom:0">'+av(u.animal,'md')+'<div style="flex:1"><h2 style="font-size:22px">'+esc(u.lead)+'</h2><p class="lead" style="margin:0;font-size:14px">'+esc(full(u))+'</p></div><button class="btn o s" id="close">닫기</button></div><div class="chat" id="chatList">'+(L.length?L.map(x=>{const k=KIND[x.kind];return '<div class="bub '+(x.from==='ceo'?'ceo':'lead')+'">'+(k?'<span class="k">'+k+'</span>':'')+esc(x.text||(x.kind==='ok'?'승인합니다.':''))+(x.kind==='report'&&x.rep?'<br><button data-open="'+esc(x.rep)+'">보고서 보기</button>':'')+'<span class="tt">'+fmt(x.time)+'</span></div>'}).join(''):'<p class="empty">아직 나눈 이야기가 없어요. 아래에 말을 걸어 보세요.</p>')+(typing[uid]?'<div class="typing">'+esc(u.lead)+'이(가) 답장을 쓰는 중…</div>':'')+'</div><div class="cin"><textarea id="cMsg" placeholder="'+esc(u.lead)+'에게 말하기"></textarea><span style="display:grid;gap:6px;flex:none"><button class="btn c" id="cSend"'+(typing[uid]?' disabled':'')+'>보내기</button><button class="btn o s" id="cMemo">자료로 기억</button></span></div><p class="note" style="margin-top:6px"><b>보내기</b>는 대화만 해요. 다른 대화방 내용이나 꼭 알아야 할 정보는 붙여넣고 <b>자료로 기억</b>을 누르면, 이 직원이 앞으로 계속 기억해요.</p>';
   $('modal').classList.add('on');
   const c=$('chatList');c.scrollTop=c.scrollHeight;
 }
@@ -321,6 +321,11 @@ document.addEventListener('click',e=>{
     case 'morning':depts().forEach(d=>work(d.id,'오늘의 정기 아침 보고: 부와 소속 팀들의 담당 분야에서 대표가 오늘 하면 좋을 일과 제안을 정리해 보고하라'));break;
     case 'close':closeModal();break;
     case 'talkTab':sel='ceo';tab='talk';render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});break;
+    case 'cMemo':{const m=$('cMsg').value.trim();if(!m){$('cMsg').focus();return}const u=unit(chatU);if(!u)return;$('cMsg').value='';
+      const d=new Date();const tag=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      u.notes=((u.notes||'')+'\n\n['+tag+' 대표가 알려준 내용]\n'+m).trim();
+      addLog(chatU,'ceo','memo',m);addLog(chatU,'lead','chat','알겠습니다, 대표님. 자료에 기억해 두었어요. 앞으로 보고와 대화에 반영할게요.');
+      save();refreshChat();break}
     case 'cSend':{const m=$('cMsg').value.trim();if(!m){$('cMsg').focus();return}$('cMsg').value='';chat(chatU,m);break}
     case 'ok':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='approved';const n=$('rNote').value.trim();if(n)r.note=n;addLog(r.unit,'ceo','ok',n,r.id);save()}closeModal();render();break}
     case 'no':{const r=S.reports.find(x=>x.id===openRep);if(r){r.status='rejected';r.note=$('rNote').value.trim();addLog(r.unit,'ceo','no',r.note||'다시 보고해 주세요.',r.id);save();closeModal();render();work(r.unit,r.task,r)}break}
