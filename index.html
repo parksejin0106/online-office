@@ -424,7 +424,7 @@ function roomHTML(u,i,kind){
    (w?'<svg class="dfg" viewBox="0 0 300 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+F.deskOnly(dx,106,dw)+F.monBack(cx+30,106)+'</svg><span class="tagn stag"'+pos+'>'+esc(u.lead)+' · 업무 중<i class="ld"></i></span>':'')+
    (bubble===u.id?bubbleHTML(u):'')+'</div>';
 }
-function bubbleHTML(u){return '<div class="bub2" role="dialog"><b>'+esc(u.lead)+'</b><span>'+esc(u.role)+'</span><span class="row" style="margin-top:8px"><button class="btn s c" data-order2="'+esc(u.id)+'">일 시키기</button><button class="btn s o" data-chat="'+esc(u.id)+'">대화</button></span></div>'}
+function bubbleHTML(u){return '<div class="bub2" role="dialog"><b>'+esc(u.lead)+'</b><span>'+esc(u.role)+'</span><span class="row" style="margin-top:8px"><button class="btn s c" data-order2="'+esc(u.id)+'">일 시키기</button><button class="btn s o" data-chat="'+esc(u.id)+'">대화</button>'+(u.id==='drama'&&S.drama?'<button class="btn s" style="background:var(--g);color:#fff" data-dboard="1">드라마 현황판</button>':'')+'</span></div>'}
 let bubble=null;const away={};let meet=null;let noticeOpen=false;
 /* ---- 일정표 (달력) ---- */
 let calY=null,calM=null,calAdd=null;
@@ -743,6 +743,7 @@ document.addEventListener('click',e=>{
   if(t.id==='talkTab2'){bubble=null;sel='ceo';tab='talk';render();$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.dataset.mic){micStart(t.dataset.mic);return}
   if(t.dataset.copy){const r=S.reports.find(x=>x.id===t.dataset.copy);if(r){const m=String(r.alt).match(/["“]([^"”]{8,})["”]/);const txt=m?m[1]:r.alt;try{navigator.clipboard.writeText(txt).then(()=>{t.textContent='복사했어요! Claude 앱에 붙여넣으세요'},()=>{t.textContent='복사가 막혔어요. 길게 눌러 복사해 주세요'})}catch(e){t.textContent='복사가 막혔어요. 길게 눌러 복사해 주세요'}}return}
+  if(t.dataset.dboard){bubble=null;const d=unit('drama');sel=d&&d.parent?d.parent:'ai';target='drama';render();const b=document.querySelector('.dboard');(b||$('panel')).scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.dataset.notice){noticeOpen=!noticeOpen;renderTop();return}
   if(t.dataset.goinbox){const g=t.dataset.goinbox;bubble=null;sel=(g==='ceo'||g==='chief')?'ceo':g;tab='inbox';render();const tgt=document.querySelector('#panel .list')||$('panel');tgt.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.dataset.reassign){const [uid,date,...rest]=t.dataset.reassign.split('|');const txt=rest.join('|');$('mbox').innerHTML='<h2 style="font-size:22px">공지 담당 바꾸기</h2><p class="lead" style="margin:4px 0 12px">'+esc(date.slice(5).replace('-','/')+' '+txt)+'</p><div class="pick">'+S.units.filter(u=>u.id!==uid).map(u=>'<button type="button" data-assignto="'+esc(u.id)+'" data-from="'+esc(uid)+'" data-date="'+esc(date)+'" data-txt="'+esc(txt)+'">'+av(u.animal,'md')+esc(u.lead)+'</button>').join('')+'</div><div class="row"><button class="btn o" id="close">닫기</button></div>';$('modal').classList.add('on');return}
