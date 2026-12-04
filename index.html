@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.pint{all:unset;cursor:pointer;flex:1;min-width:0;text-align:left;font:inherit;color:inherit;line-height:inherit;overflow-wrap:anywhere}.pint:active{opacity:.6}.bub.hl{outline:3px solid #e8a23a;outline-offset:2px;animation:hlp 1.6s ease 2}@keyframes hlp{50%{outline-color:transparent}}.fnote{font-size:13px;background:#fff6e2;color:#7a4b00;border-radius:10px;padding:7px 10px;margin:8px 0 0}
+</style></head><body>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -542,7 +543,7 @@ function renderTop(){
   const ceo='<div class="rm ceo" id="room-ceo"><svg class="rbg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+roomSVG('ceo','#fff3d6',600)+'</svg><svg class="dfg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+F.mtable(305,130)+'</svg><span class="sign big"><b>대표실</b>'+(n?'<button class="badgeb" data-goinbox="ceo" aria-label="결재 대기 '+n+'건 보기">'+n+'</button>':'')+'</span>'+
     '<button class="chr'+(meet?' meet-l':'')+'" data-ch="ceo" aria-label="박세진 대표"><span class="bd">'+charSVG('tiger')+'</span><span class="tagn">박세진 대표</span></button><span class="seatR" id="seatR"></span>'+(meet?'<span class="meet-r"><span class="bd">'+charSVG(meet.animal)+'</span><span class="say on">'+esc(meet.say)+'</span></span>':'')+
     (bubble==='ceo'?'<div class="bub2"><b>박세진 대표</b><span>모든 부와 팀의 보고를 받고 결재합니다. 결재 대기 '+n+'건</span><span class="row" style="margin-top:8px"><button class="btn s c" data-r="ceo">결재함 열기</button><button class="btn s o" id="talkTab2">대화방</button></span></div>':'')+'</div>'+
-    '<div class="cos">'+(unit('chief')?roomHTML(unit('chief'),7,'chief'):'')+schedMini()+(nt.length?'<div class="cork'+(noticeOpen?' open':'')+'"><button class="corkh" data-notice="1" aria-expanded="'+noticeOpen+'"><b>공지 '+ntAll.length+'건</b><span>'+(noticeOpen?'접기 ▴':(ntAll.length>3?'전체 보기 ▾':'펼쳐 보기 ▾'))+'</span></button>'+nt.map(x=>'<span class="pin"><button class="pinav" data-reassign="'+esc(x.u.id)+'|'+esc(x.date)+'|'+esc(x.raw)+'" aria-label="담당 바꾸기">'+av(x.u.animal,'sm')+'</button>'+'<span class="dd'+(x.d<=3?' hot':'')+'">'+(x.d===0?'D-DAY':'D-'+x.d)+'</span><span>'+esc(x.text)+' <span style="opacity:.65">· '+esc(x.u.lead)+'</span></span><button class="pinx" data-delev="'+esc(x.u.id)+'|'+esc(x.date)+'|'+esc(x.raw)+'" aria-label="공지 내리기">×</button></span>').join('')+'</div>':'')+'</div>';
+    '<div class="cos">'+(unit('chief')?roomHTML(unit('chief'),7,'chief'):'')+schedMini()+(nt.length?'<div class="cork'+(noticeOpen?' open':'')+'"><button class="corkh" data-notice="1" aria-expanded="'+noticeOpen+'"><b>공지 '+ntAll.length+'건</b><span>'+(noticeOpen?'접기 ▴':(ntAll.length>3?'전체 보기 ▾':'펼쳐 보기 ▾'))+'</span></button>'+nt.map(x=>'<span class="pin"><button class="pinav" data-reassign="'+esc(x.u.id)+'|'+esc(x.date)+'|'+esc(x.raw)+'" aria-label="담당 바꾸기">'+av(x.u.animal,'sm')+'</button>'+'<span class="dd'+(x.d<=3?' hot':'')+'">'+(x.d===0?'D-DAY':'D-'+x.d)+'</span><button class="pint" data-ntchat="'+esc(x.u.id)+'|'+esc(x.date)+'|'+esc(x.raw)+'" aria-label="'+esc(x.u.lead)+' 대화에서 이 공지 보기">'+esc(x.text)+' <span style="opacity:.65">· '+esc(x.u.lead)+'</span></button><button class="pinx" data-delev="'+esc(x.u.id)+'|'+esc(x.date)+'|'+esc(x.raw)+'" aria-label="공지 내리기">×</button></span>').join('')+'</div>':'')+'</div>';
   let ri=0;
   const rs=depts().map(d=>{const ids=fam(d.id);const u=unread(ids);
     return '<section class="dept'+(sel===d.id?' sel':'')+'" style="--dc:'+esc(d.color||'#00463c')+'"><button class="dh" data-r="'+esc(d.id)+'"><i></i>'+esc(d.name)+(u?'<em>'+u+'</em>':'')+'<span>부 업무 보기 ›</span></button><div class="rms">'+roomHTML(d,ri++,'head')+teams(d.id).map(t=>roomHTML(t,ri++,'team')).join('')+'</div></section>'}).join('');
@@ -584,13 +585,48 @@ const isOrder=n=>{const t=String(n||'').trim();return t.length>=4&&!/^(좋아|�
 function followOf(rep){return {chain:'',follow:rep}}
 function pendingOf(uid,L){let i=L.length-1;if(i>=0&&L[i].kind==='fail')i--;return i>=0&&L[i].from==='ceo'&&(L[i].kind==='task'||L[i].kind==='chat'||(L[i].kind==='ok'&&isOrder(L[i].text)&&L[i].rep))?L[i]:null}
 function retryHTML(uid,L){const p=pendingOf(uid,L);if(!p)return '';return '<div class="typing" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+(L[L.length-1].kind==='fail'?'':'답이 오지 않았어요.')+'<button class="btn s c" data-retry="'+esc(uid)+'">다시 시키기</button></div>'}
-function showChat(uid){
+function showChat(uid,focus){
   const u=unit(uid);if(!u)return;chatU=uid;
   const L=S.log.filter(x=>x.unit===uid);
-  $('mbox').innerHTML='<div class="ph" style="margin-bottom:0">'+av(u.animal,'md')+'<div style="flex:1"><h2 style="font-size:22px">'+esc(u.lead)+'</h2><p class="lead" style="margin:0;font-size:14px">'+esc(full(u))+'</p></div><button class="btn o s" id="close">닫기</button></div><div class="chat" id="chatList">'+(L.length?L.map(x=>{const k=KIND[x.kind];return '<div class="bub '+(x.from==='ceo'?'ceo':'lead')+'">'+(k?'<span class="k">'+k+'</span>':'')+esc(x.text||(x.kind==='ok'?'승인합니다.':''))+(x.kind==='report'&&x.rep?'<br><button data-open="'+esc(x.rep)+'">보고서 보기</button>':'')+'<span class="tt">'+fmt(x.time)+'</span></div>'}).join(''):'<p class="empty">아직 나눈 이야기가 없어요. 아래에 말을 걸어 보세요.</p>')+(typing[uid]?'<div class="typing">'+esc(u.lead)+'이(가) '+(prog[uid]?esc(prog[uid])+'…':'답장을 쓰는 중…')+'</div>':busy[uid]?'<div class="typing">'+esc(u.lead)+'이(가) '+(prog[uid]?esc(prog[uid])+'…':'보고서를 쓰는 중…')+'</div>':retryHTML(uid,L))+'</div><div class="cin"><textarea id="cMsg" placeholder="'+esc(u.lead)+'에게 말하기"></textarea><span style="display:grid;gap:6px;flex:none"><button class="btn c" id="cSend"'+(typing[uid]?' disabled':'')+'>보내기</button><button class="btn o s" id="cMemo">자료로 기억</button></span></div><button type="button" class="mic" data-mic="cMsg"><i></i>말로 하기</button><button type="button" class="fbtn" style="margin-top:8px" data-pick="chat">+ 파일 첨부</button><div class="att" id="att-chat">'+attChips('chat')+'</div><p class="note" style="margin-top:6px"><b>보내기</b>는 대화만 해요. 다른 대화방 내용이나 꼭 알아야 할 정보는 붙여넣고 <b>자료로 기억</b>을 누르면, 이 직원이 앞으로 계속 기억해요.</p>';
+  $('mbox').innerHTML='<div class="ph" style="margin-bottom:0">'+av(u.animal,'md')+'<div style="flex:1"><h2 style="font-size:22px">'+esc(u.lead)+'</h2><p class="lead" style="margin:0;font-size:14px">'+esc(full(u))+'</p></div><button class="btn o s" id="close">닫기</button></div><div class="chat" id="chatList">'+(L.length?L.map((x,li)=>{const k=KIND[x.kind];return '<div class="bub '+(x.from==='ceo'?'ceo':'lead')+'" data-li="'+li+'">'+(k?'<span class="k">'+k+'</span>':'')+esc(x.text||(x.kind==='ok'?'승인합니다.':''))+(x.kind==='report'&&x.rep?'<br><button data-open="'+esc(x.rep)+'">보고서 보기</button>':'')+'<span class="tt">'+fmt(x.time)+'</span></div>'}).join(''):'<p class="empty">아직 나눈 이야기가 없어요. 아래에 말을 걸어 보세요.</p>')+(typing[uid]?'<div class="typing">'+esc(u.lead)+'이(가) '+(prog[uid]?esc(prog[uid])+'…':'답장을 쓰는 중…')+'</div>':busy[uid]?'<div class="typing">'+esc(u.lead)+'이(가) '+(prog[uid]?esc(prog[uid])+'…':'보고서를 쓰는 중…')+'</div>':retryHTML(uid,L))+'</div><div class="cin"><textarea id="cMsg" placeholder="'+esc(u.lead)+'에게 말하기"></textarea><span style="display:grid;gap:6px;flex:none"><button class="btn c" id="cSend"'+(typing[uid]?' disabled':'')+'>보내기</button><button class="btn o s" id="cMemo">자료로 기억</button></span></div><button type="button" class="mic" data-mic="cMsg"><i></i>말로 하기</button><button type="button" class="fbtn" style="margin-top:8px" data-pick="chat">+ 파일 첨부</button><div class="att" id="att-chat">'+attChips('chat')+'</div><p class="note" style="margin-top:6px"><b>보내기</b>는 대화만 해요. 다른 대화방 내용이나 꼭 알아야 할 정보는 붙여넣고 <b>자료로 기억</b>을 누르면, 이 직원이 앞으로 계속 기억해요.</p>';
   $('modal').classList.add('on');
   const c=$('chatList');c.scrollTop=c.scrollHeight;
+  if(focus)focusNotice(uid,L,focus);
 }
+function scoreLog(L,f,ev){
+  const md=f.date.slice(5).split('-').map(Number);const dk=[md[0]+'/'+md[1],f.date,md[0]+'월 '+md[1]+'일'];
+  const toks=String(f.raw).replace(/[()·,.:→~\[\]]/g,' ').split(/\s+/).filter(w=>w.length>=2);
+  let best=-1,bs=0;
+  L.forEach((x,i)=>{const t=String(x.text||'');let sc=0;
+    if(t.includes(f.raw))sc+=100;
+    toks.forEach(w=>{if(t.includes(w))sc+=w.length>=3?3:1});
+    if(dk.some(k=>t.includes(k)))sc+=4;
+    if(/\[(공지판|일정 추가|공지 담당)/.test(t))sc+=2;
+    if(ev&&ev.t){const dt=Math.abs(new Date(x.time)-new Date(ev.t));if(dt<180000)sc+=60}
+    if(sc>=bs&&sc>0){bs=sc;best=i}});
+  return [best,bs];
+}
+function noticeTarget(uid,f){
+  const ev=(unit(uid).events||[]).find(e=>e.date===f.date&&e.text===f.raw);
+  let [b,sc]=scoreLog(S.log.filter(x=>x.unit===uid),f,ev);
+  if(b>=0&&sc>=4)return uid;
+  let bu=uid,bsc=sc;
+  S.units.forEach(u=>{if(u.id===uid)return;const [bb,ss]=scoreLog(S.log.filter(x=>x.unit===u.id),f,null);if(bb>=0&&ss>=10&&ss>bsc+2){bsc=ss;bu=u.id}});
+  return bu;
+}
+function focusNotice(uid,L,f){
+  const c=$('chatList');if(!c)return;
+  const ev=(unit(uid).events||[]).find(e=>e.date===f.date&&e.text===f.raw);
+  const [best]=scoreLog(L,f,ev);
+  const note=document.createElement('div');note.className='fnote';
+  note.textContent=best>=0?'📌 공지 「'+f.raw.slice(0,40)+'」와 연결된 대화예요'+(f.owner&&f.owner!==uid?' (담당: '+unit(f.owner).lead+')':''):'📌 「'+f.raw.slice(0,40)+'」와 맞는 대화를 찾지 못해 최근 대화를 보여 드려요';
+  c.parentNode.insertBefore(note,c);
+  if(best<0)return;
+  const el=c.querySelector('[data-li="'+best+'"]');if(!el)return;
+  el.classList.add('hl');
+  c.scrollTop=Math.max(0,el.offsetTop-c.offsetTop-c.clientHeight/3);
+}
+
 const refreshChat=()=>{if(chatU&&$('modal').classList.contains('on')&&$('chatList')){const d=$('cMsg')?$('cMsg').value:'';showChat(chatU);if(d)$('cMsg').value=d}};
 
 /* ---- 마이크(받아쓰기) ---- */
@@ -886,7 +922,7 @@ async function work(uid,task,prev,files,again,via,jobId){
   S.reports.push({id:rid,unit:uid,task:task,files:files.length?files.map(f=>f.name):(prev&&prev.files)||undefined,title:String(out.title||'업무 보고'),summary:String(out.summary||''),items:Array.isArray(out.items)?out.items.map(String).slice(0,8):[],decision:String(out.decision||''),cant:String(out.cant||'').slice(0,300),alt:String(out.alt||'').slice(0,1200),time:now(),status:'new'});
   const moved=moveEvents(out.handover,'move').concat(moveEvents(out.remove,'remove'));
   const evs=Array.isArray(out.events)?out.events.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(String(e.date))&&e.text).slice(0,6).map(e=>({date:String(e.date),text:String(e.text).slice(0,80)})):[];
-  if(evs.length){u.events=u.events||[];evs.forEach(e=>{if(!u.events.some(x=>x.date===e.date&&x.text===e.text))u.events.push(e)});u.events.sort((a,b)=>a.date.localeCompare(b.date));S.reports[S.reports.length-1].events=evs}
+  if(evs.length){u.events=u.events||[];evs.forEach(e=>{e.t=e.t||new Date().toISOString();if(!u.events.some(x=>x.date===e.date&&x.text===e.text))u.events.push(e)});u.events.sort((a,b)=>a.date.localeCompare(b.date));S.reports[S.reports.length-1].events=evs}
   if(moved.length)S.reports[S.reports.length-1].moved=moved;
   jobDone(jobId);
   addLog(uid,'lead','report',String(out.title||'업무 보고')+'\n'+String(out.summary||'')+(out.cant?'\n[직접 못 하는 일] '+String(out.cant).slice(0,150):'')+(moved.length?'\n[공지판 정리] '+moved.join(', '):'')+(evs.length?'\n[공지판에 올림] '+evs.map(e=>e.date.slice(5).replace('-','/')+' '+e.text).join(', '):''),rid);
@@ -919,13 +955,14 @@ document.addEventListener('click',e=>{
   if(t.dataset.calday){const k=t.dataset.calday;if($('cg-'+k))calModal(k);else{calAdd=k;calModal()}return}
   if(t.dataset.caladd){calAdd=calAdd?null:ymd(new Date(calY,calM,Math.min(new Date().getDate(),28)));calModal();return}
   if(t.id==='caCancel'){calAdd=null;calModal();return}
-  if(t.id==='caSave'){const d=$('caD').value,x=$('caT').value.trim(),u=unit($('caU').value);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!x){(x?$('caD'):$('caT')).focus();return}u.events=u.events||[];u.events.push({date:d,text:x.slice(0,80)});u.events.sort((a,b)=>a.date.localeCompare(b.date));addLog(u.id,'ceo','memo','[일정 추가] '+d.slice(5).replace('-','/')+' '+x);save();calAdd=null;calY=+d.slice(0,4);calM=+d.slice(5,7)-1;calModal(d);renderTop();return}
+  if(t.id==='caSave'){const d=$('caD').value,x=$('caT').value.trim(),u=unit($('caU').value);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!x){(x?$('caD'):$('caT')).focus();return}u.events=u.events||[];u.events.push({date:d,text:x.slice(0,80),t:new Date().toISOString()});u.events.sort((a,b)=>a.date.localeCompare(b.date));addLog(u.id,'ceo','memo','[일정 추가] '+d.slice(5).replace('-','/')+' '+x);save();calAdd=null;calY=+d.slice(0,4);calM=+d.slice(5,7)-1;calModal(d);renderTop();return}
   if(t.dataset.delev){const [uid,date,...rest]=t.dataset.delev.split('|');const txt=rest.join('|');const u=unit(uid);if(u&&u.events){u.events=u.events.filter(e=>!(e.date===date&&e.text===txt));save();renderTop()}return}
   if(t.dataset.retry){t.disabled=true;t.textContent='다시 시키는 중…';const uid=t.dataset.retry;const L=S.log.filter(x=>x.unit===uid);const p=pendingOf(uid,L);if(p){const txt=p.text.replace(/\n\(첨부: [^)]*\)$/,'');if(p.kind==='ok'){const r0=S.reports.find(x=>x.id===p.rep);work(uid,txt,null,[],true,r0?followOf(r0):null)}else if(p.kind==='task')work(uid,txt,null,[],true);else chat(uid,txt,[],true)}return}
   if(t.dataset.pick){const fp=$('filePick');fp.dataset.k=t.dataset.pick;fp.value='';fp.click();return}
   if(t.dataset.rmatt){const [k,i]=t.dataset.rmatt.split(':');ATT[k].splice(+i,1);refreshAtt(k);return}
   if(t.dataset.open){showReport(t.dataset.open);return}
   if(t.dataset.chat){bubble=null;renderTop();showChat(t.dataset.chat);return}
+  if(t.dataset.ntchat){const [uid,date,...rest]=t.dataset.ntchat.split('|');const f={date,raw:rest.join('|'),owner:uid};showChat(noticeTarget(uid,f),f);return}
   if(t.dataset.tab){tab=t.dataset.tab;renderPanel();return}
   if(t.dataset.order){target=t.dataset.order;renderPanel();const b=$('orderBox');if(b){goTo(b,'center');$('tTask').focus({preventScroll:true})}return}
   if(t.dataset.edit){unitForm(unit(t.dataset.edit));return}
